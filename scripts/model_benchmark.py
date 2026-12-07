@@ -350,6 +350,8 @@ def recursive_global_predictions(
     lstm_history = list(ml_history)
     ml_predictions = []
     lstm_predictions = []
+    ml_elapsed = 0.0
+    lstm_elapsed = 0.0
     for t in range(origin, forecast_end):
         seq_ml, x_ml = feature_arrays(
             ml_history, t, dates[t], station_index, station_count,
@@ -359,9 +361,12 @@ def recursive_global_predictions(
             lstm_history, t, dates[t], station_index, station_count,
             mean, std, lookback, frequency
         )
+        ml_started = time.perf_counter()
         pred_ml = float(model_ml.predict(x_ml.reshape(1, -1))[0]) * std + mean
-        # Direct eager inference avoids the repeated tf.data setup overhead
-        # of Model.predict for one-step recursive forecasts.
+        ml_elapsed += time.perf_counter() - ml_started
+
+        # Direct eager inference avoids repeated tf.data setup overhead.
+        lstm_started = time.perf_counter()
         lstm_output = model_lstm(
             [
                 seq_dl.reshape(1, lookback, 2),
@@ -371,11 +376,18 @@ def recursive_global_predictions(
         )
         pred_lstm_z = float(np.asarray(lstm_output)[0, 0])
         pred_lstm = pred_lstm_z * std + mean
+        lstm_elapsed += time.perf_counter() - lstm_started
+
         ml_predictions.append(pred_ml)
         lstm_predictions.append(pred_lstm)
         ml_history.append((t, pred_ml))
         lstm_history.append((t, pred_lstm))
-    return np.asarray(ml_predictions), np.asarray(lstm_predictions)
+    return (
+        np.asarray(ml_predictions),
+        np.asarray(lstm_predictions),
+        ml_elapsed,
+        lstm_elapsed,
+    )
 
 
 def recursive_baseline_predictions(
@@ -448,12 +460,12 @@ def forecast_segment(
             sarimax_error = stat_error
         sarimax_forecast_seconds = time.perf_counter() - t0
 
-        t0 = time.perf_counter()
-        ml_pred, lstm_pred = recursive_global_predictions(
-            ml_model, lstm_model, station, station_index, len(stations),
-            dates, origin, end, mean, std, lookback, frequency
+        ml_pred, lstm_pred, ml_forecast_seconds, lstm_forecast_seconds = (
+            recursive_global_predictions(
+                ml_model, lstm_model, station, station_index, len(stations),
+                dates, origin, end, mean, std, lookback, frequency
+            )
         )
-        ml_forecast_seconds = lstm_forecast_seconds = time.perf_counter() - t0
 
         last_pred, seasonal_pred = recursive_baseline_predictions(
             y[:origin], block_length, season
