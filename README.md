@@ -63,25 +63,21 @@ SARIMAX learns from one station at a time. Gradient boosting and LSTM learn from
 
 ## How we check the forecasts
 
-We keep the dates in order rather than randomly mixing older and newer readings. That way, a model can only learn from information it would actually have had at the time.
+We test the models as if we were standing in the past: give them only the readings available at that point, ask them to forecast the next block, and compare those estimates with the readings that were actually recorded. Dates stay in order; we never randomly mix older and newer data.
 
-- **First 65% of the timeline — training:** the models learn from this part of the data.
-- **Next 20% — validation:** we split this section into five forecast rounds. The training history grows as we move from one round to the next.
-- **Final 15% — final test:** we keep this later period separate and use it only after the validation exercise.
+| Part of the timeline | What happens |
+|---|---|
+| **First 65% — training** | The models learn from this earlier history. |
+| **Next 20% — validation** | We run five forecast rounds. Before each round, the training history grows to include readings that would by then have become available. |
+| **Last 15% — final test** | We make one final forecast on this later period. Its results are not used to change model settings or choose a winner. |
 
-Each method predicts a block of future periods. After its first prediction, it uses its own earlier predictions to make the next one; it never gets to see the actual future readings while forecasting.
+In each validation round, the model forecasts a block of future periods. For later steps in that block, it uses its own earlier predictions — not the actual future readings. This is closer to how a real forecast would be made.
 
-For a fair comparison, all five methods are scored on the same available dates within each station and forecast round.
+For a fair comparison, all five methods are scored on exactly the same dates within each station and round. A date counts only when the actual reading is available and every method has made a valid prediction. If one method fails for a station and round, we leave that whole comparison out for all five methods rather than giving the others an easier set of dates.
 
-### How to read the error measures
+We calculate errors for each station and round first, then summarise them using the **median** and the **middle 50% of results**. The median shows the typical result; the middle 50% shows how much scores vary across stations and rounds. Daily, weekly and monthly forecasts are compared separately because they cover different lengths of time.
 
-- **MAE:** the average size of the forecast error, measured in µg/m³.
-- **RMSE:** similar to MAE, but larger misses count more heavily.
-- **sMAPE:** expresses the forecast error as a percentage.
-- **WAPE and MASE:** two additional ways to describe forecast error.
-- **R²:** supporting information about how well predictions track variation. We do not use it on its own to pick a winner.
-
-The app summarises scores using the median and the range covering the middle half of results. A lower MAE, RMSE or sMAPE means smaller errors. Compare methods within the same time scale and test period; daily errors should not be ranked directly against monthly errors.
+For a plain-English walkthrough, including how the five rounds work and what each error measure means, see [How AirPulse India tests its forecasts](MODEL_VALIDATION_PROTOCOL.md).
 
 ## Run the model benchmark yourself
 
