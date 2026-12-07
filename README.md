@@ -46,11 +46,11 @@ The script splits measurement requests by calendar year and stops if any respons
 
 The first-pass thresholds are intentionally explicit and can be reviewed with the project guide:
 
-- **Strong:** at least 80% estimated hourly coverage across the audit window and at least 10/12 of its months with at least 80% coverage.
-- **Usable:** at least 65% estimated hourly coverage and at least 9/12 of its months with at least 60% coverage.
+- **Strong:** at least 80% estimated hourly coverage across the full audit window and at least 10/12 of included months with at least 80% coverage.
+- **Usable:** at least 65% estimated hourly coverage and at least 9/12 of included months with at least 60% coverage.
 - **Weak:** below the usable threshold.
 
-For multi-year windows, the monthly thresholds are applied proportionally across all included months. The station report also records year-by-year coverage and how many years individually meet the strong threshold.
+For multi-year windows, the monthly counts are scaled proportionally to the number of included months. The station file distinguishes `audit_window_coverage_pct` (pooled over the entire selected period) from year-specific coverage and `minimum_annual_coverage_pct` (the weakest calendar year). For candidate selection, we additionally require at least three years meeting the strong annual threshold and a minimum annual coverage of 80%.
 
 These are screening thresholds, not proof that the data are unbiased or suitable for health decisions. The final modelling panel will also be checked for long gaps, timestamp duplicates, outliers, station changes and consistent pollutant reporting.
 
