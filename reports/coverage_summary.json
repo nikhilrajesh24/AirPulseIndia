@@ -30,9 +30,9 @@
     },
     "stations": 647,
     "parameters": 24,
-    "your_tier": "demo",
-    "max_rows_per_query": 10000,
-    "query_timeout_seconds": 30.0
+    "your_tier": "full",
+    "max_rows_per_query": null,
+    "query_timeout_seconds": 90.0
   },
   "stations_with_pm25_observations": 536,
   "states_with_pm25_observations": 31,
