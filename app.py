@@ -778,15 +778,17 @@ def forecast_explorer() -> None:
         value=settings["default"],
         key="forecast_horizon",
     )
-    last_date = station["period_start"].max()
     usable = station["pm25_mean_ug_m3"].dropna()
+    latest_recorded_period = station.loc[
+        station["pm25_mean_ug_m3"].notna(), "period_start"
+    ].max()
     if usable.empty:
         st.warning("There isn't enough usable history at this station to make a forecast.")
         return
 
     st.caption(
         f"Choose a station: **{station['station_name'].iloc[0]}** · "
-        f"latest period in the data: **{last_date:%d %b %Y}**"
+        f"latest usable period for this station: **{latest_recorded_period:%d %b %Y}**"
     )
     st.info(
         "These estimates use past PM2.5 readings. They don't account for future weather, "
