@@ -1,4 +1,0 @@
--r requirements.txt
--r requirements-models.txt
-streamlit>=1.40,<2
-plotly>=5.18,<7
