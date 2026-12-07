@@ -1,0 +1,58 @@
+name: AirPulseIndia statistical ML DL backtest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/model_benchmark.py"
+      - "tests/test_model_benchmark.py"
+      - "requirements-models.txt"
+      - "data/frequency_daily_model_panel.csv"
+      - "data/frequency_weekly_model_panel.csv"
+      - "data/frequency_monthly_model_panel.csv"
+      - ".github/workflows/model-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      OMP_NUM_THREADS: "2"
+      TF_NUM_INTRAOP_THREADS: "2"
+      TF_NUM_INTEROP_THREADS: "2"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project and modelling dependencies
+        run: pip install -r requirements.txt -r requirements-models.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Run chronological statistical, ML and DL benchmark
+        run: python scripts/model_benchmark.py
+      - name: Commit benchmark outputs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+users.noreply.github.com'
+          git add -f reports/forecast_*.csv reports/forecast_*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish chronological PM2.5 model benchmark"
+            git pull --rebase origin main
+            git push
+          fi
+      - name: Upload benchmark outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: airpulseindia-model-benchmark
+          path: reports/forecast_*
+          if-no-files-found: error
+          retention-days: 30
