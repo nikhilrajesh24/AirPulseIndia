@@ -1,0 +1,7 @@
+station_id,station_name,city,state,hourly_coverage_pct,daily_series_coverage_pct,daily_minimum_annual_coverage_pct,daily_max_consecutive_missing_days
+site_1430,"Rohini, Delhi - DPCC",Delhi,Delhi,98.11,98.03,96.72,7
+site_5111,"Jadavpur, Kolkata - WBPCB",Kolkata,West Bengal,97.77,98.1,97.53,5
+site_5129,"Bidhannagar, Kolkata - WBPCB",Kolkata,West Bengal,95.21,95.54,94.79,7
+site_5262,"Rajbansi Nagar, Patna - BSPCB",Patna,Bihar,97.04,97.01,95.24,3
+site_294,"Sanathnagar, Hyderabad - TSPCB",Hyderabad,Telangana,97.16,95.76,92.05,6
+site_273,"Ardhali Bazar, Varanasi - UPPCB",Varanasi,Uttar Pradesh,97.63,97.37,95.97,6
