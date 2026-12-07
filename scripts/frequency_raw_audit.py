@@ -11,11 +11,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import requests
-
-from scripts.hourly_validation import analyse_station
+import sys
 
 API_BASE = "https://airquality.xkdr.org"
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.hourly_validation import analyse_station
 REPORTS_DIR = ROOT / "reports"
 DATA_DIR = ROOT / "data"
 CONFIG_DIR = ROOT / "config"
