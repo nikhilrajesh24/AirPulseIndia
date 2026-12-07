@@ -1,0 +1,55 @@
+{
+  "source_panels": {
+    "daily": {
+      "stations": 32,
+      "expected_periods_per_station": 1035,
+      "eligible_targets": 31886,
+      "start": "2024-01-01",
+      "end": "2026-10-31"
+    },
+    "weekly": {
+      "stations": 25,
+      "expected_periods_per_station": 251,
+      "eligible_targets": 6099,
+      "start": "2022-01-03",
+      "end": "2026-10-19"
+    },
+    "monthly": {
+      "stations": 23,
+      "expected_periods_per_station": 82,
+      "eligible_targets": 1854,
+      "start": "2020-01-01",
+      "end": "2026-10-01"
+    }
+  },
+  "frequency_results": {},
+  "models": [
+    "SeasonalNaive",
+    "LastValueNaive",
+    "SARIMAX",
+    "HistGradientBoosting",
+    "LSTM_Global"
+  ],
+  "model_design": {
+    "SeasonalNaive": "Statistical benchmark using the previous seasonal cycle (7 days, 52 weeks, or 12 months), recursively extended within the forecast block.",
+    "LastValueNaive": "Statistical benchmark repeating the last observed training value.",
+    "SARIMAX": "Station-specific SARIMAX(1,0,1) with seasonal AR(1), fit independently per station and fold.",
+    "HistGradientBoosting": "One panel-global model per frequency/fold, trained on lagged observed values, elapsed-period features, seasonal calendar features and station identity.",
+    "LSTM_Global": "One panel-global LSTM per frequency/fold using the same lag history, elapsed-period information, calendar features and station identity.",
+    "fairness_note": "All five approaches are scored on the same station/frequency/fold target dates. Statistical SARIMAX is station-specific; ML and LSTM pool the training histories across stations within the same frequency."
+  },
+  "validation_folds_per_frequency": 5,
+  "final_test_fraction": 0.15000000000000002,
+  "train_fraction_before_validation": 0.65,
+  "pretest_fraction": 0.85,
+  "sarimax_fit_failures": [],
+  "metric_rows": 2400,
+  "prediction_rows": 69265,
+  "attribution": {
+    "citation": "Patnaik, A. (2026). India Air Quality Database. XKDR Forum. https://doi.org/10.5281/zenodo.24869180",
+    "underlying_network": "Central Pollution Control Board (CPCB), CAAQM",
+    "license": "CC BY 4.0",
+    "credential": "AQI_API_KEY remains a private GitHub Actions secret and is not required for benchmark execution."
+  },
+  "important_interpretation": "Validation and final-test metrics are computed only on identical observed target dates for all compared models within each station/frequency/fold. Forecasts are recursive multi-step blocks: models use their own prior predictions after each forecast origin. No actual future values or imputed targets enter model inputs."
+}
