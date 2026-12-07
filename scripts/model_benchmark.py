@@ -360,12 +360,16 @@ def recursive_global_predictions(
             mean, std, lookback, frequency
         )
         pred_ml = float(model_ml.predict(x_ml.reshape(1, -1))[0]) * std + mean
-        pred_lstm_z = float(
-            model_lstm.predict(
-                [seq_dl.reshape(1, lookback, 2), x_dl[-(station_count + 2):].reshape(1, -1)],
-                verbose=0,
-            )[0, 0]
+        # Direct eager inference avoids the repeated tf.data setup overhead
+        # of Model.predict for one-step recursive forecasts.
+        lstm_output = model_lstm(
+            [
+                seq_dl.reshape(1, lookback, 2),
+                x_dl[-(station_count + 2):].reshape(1, -1),
+            ],
+            training=False,
         )
+        pred_lstm_z = float(np.asarray(lstm_output)[0, 0])
         pred_lstm = pred_lstm_z * std + mean
         ml_predictions.append(pred_ml)
         lstm_predictions.append(pred_lstm)
@@ -607,6 +611,14 @@ def run_benchmark() -> dict[str, Any]:
             "SeasonalNaive", "LastValueNaive", "SARIMAX",
             "HistGradientBoosting", "LSTM_Global",
         ],
+        "model_design": {
+            "SeasonalNaive": "Statistical benchmark using the previous seasonal cycle (7 days, 52 weeks, or 12 months), recursively extended within the forecast block.",
+            "LastValueNaive": "Statistical benchmark repeating the last observed training value.",
+            "SARIMAX": "Station-specific SARIMAX(1,0,1) with seasonal AR(1), fit independently per station and fold.",
+            "HistGradientBoosting": "One panel-global model per frequency/fold, trained on lagged observed values, elapsed-period features, seasonal calendar features and station identity.",
+            "LSTM_Global": "One panel-global LSTM per frequency/fold using the same lag history, elapsed-period information, calendar features and station identity.",
+            "fairness_note": "All five approaches are scored on the same station/frequency/fold target dates. Statistical SARIMAX is station-specific; ML and LSTM pool the training histories across stations within the same frequency."
+        },
         "validation_folds_per_frequency": VALIDATION_FOLDS,
         "final_test_fraction": FINAL_TEST_FRACTION,
         "train_fraction_before_validation": TRAIN_FRACTION,
