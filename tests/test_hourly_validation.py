@@ -70,7 +70,7 @@ def test_long_consecutive_gaps_are_detected():
     missing = set(times[100:100 + 100])
     kept = [t for t in times if t not in missing]
     raw = _raw(kept)
-    summary, _ = analyse_station(STATION, raw, date(2024, 1, 1), date(2024, 1, 31))
+    summary, _, _ = analyse_station(STATION, raw, date(2024, 1, 1), date(2024, 1, 31))
 
     assert summary["max_consecutive_missing_hours"] == 100
     assert summary["gap_check"] == "review"
