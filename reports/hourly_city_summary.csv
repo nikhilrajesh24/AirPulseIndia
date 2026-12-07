@@ -1,9 +1,9 @@
-city,state,stations_tested,stations_passed,mean_hourly_coverage_pct,minimum_annual_coverage_pct,max_consecutive_missing_hours
-Patna,Bihar,2,1,95.67500000000001,92.22,167
-Delhi,Delhi,2,0,98.125,96.86,165
-Kolkata,West Bengal,2,0,96.49,94.84,158
-Hyderabad,Telangana,2,0,95.03999999999999,88.87,437
-Varanasi,Uttar Pradesh,2,0,94.81,89.55,137
-Chandigarh,Chandigarh,2,0,94.275,89.13,814
-Bengaluru,Karnataka,2,0,93.86,87.85,218
-Chennai,Tamil Nadu,2,0,93.16499999999999,91.02,338
+city,state,stations_tested,stations_passed,mean_hourly_coverage_pct,minimum_annual_coverage_pct,max_consecutive_missing_hours,daily_stations_passed,mean_daily_series_coverage_pct,max_consecutive_missing_days
+Patna,Bihar,2,1,95.67500000000001,92.22,167,1,95.325,9
+Delhi,Delhi,2,0,98.125,96.86,165,1,97.845,8
+Kolkata,West Bengal,2,0,96.49,94.84,158,2,96.82,7
+Hyderabad,Telangana,2,0,95.03999999999999,88.87,437,1,93.715,22
+Varanasi,Uttar Pradesh,2,0,94.81,89.55,137,1,93.20500000000001,6
+Chandigarh,Chandigarh,2,0,94.275,89.13,814,0,93.83000000000001,35
+Bengaluru,Karnataka,2,0,93.86,87.85,218,0,92.15,14
+Chennai,Tamil Nadu,2,0,93.16499999999999,91.02,338,0,91.53,20
