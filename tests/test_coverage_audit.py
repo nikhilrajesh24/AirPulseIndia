@@ -115,3 +115,29 @@ def test_stations_without_pm25_are_excluded():
         stations, monthly, date(2024, 1, 1), date(2024, 12, 31)
     )
     assert "no_pm25" not in set(result["station_id"])
+
+
+
+def test_multiyear_screening_does_not_accept_one_good_year_and_one_missing_year():
+    stations = pd.DataFrame([{
+        "station_id": "multi_year",
+        "station_name": "Multi-year station",
+        "city_name": "City",
+        "state_name": "State",
+        "source": "cpcb_caaqm",
+        "parameters": ["PM2.5"],
+    }])
+    rows = []
+    for year in (2023, 2024):
+        for month in range(1, 13):
+            row = _month_count(year, month, 1.0 if year == 2023 else 0.0)
+            row["station_id"] = "multi_year"
+            rows.append(row)
+    result = calculate_station_coverage(
+        stations, pd.DataFrame(rows), date(2023, 1, 1), date(2024, 12, 31)
+    ).iloc[0]
+
+    assert result["quality_band"] == "weak"
+    assert result["years_with_data"] == 1
+    assert result["years_meeting_strong_threshold"] == 1
+    assert result["minimum_annual_coverage_pct"] == 0
