@@ -46,5 +46,22 @@
   "daily_panel_path": "data/daily_pm25_panel.csv",
   "daily_panel_rows": 21904,
   "daily_panel_eligible_rows": 20656,
+  "streamlit_panel_path": "data/daily_pm25_app_panel.csv",
+  "streamlit_panel_rows": 8214,
+  "streamlit_ready_stations": 6,
+  "streamlit_ready_cities": [
+    "Delhi",
+    "Hyderabad",
+    "Kolkata",
+    "Patna",
+    "Varanasi"
+  ],
+  "streamlit_ready_states": [
+    "Bihar",
+    "Delhi",
+    "Telangana",
+    "Uttar Pradesh",
+    "West Bengal"
+  ],
   "caveat": "The API reports raw source readings without calibration, gap filling or outlier removal. This validation checks timestamp structure, duplicates, missingness and suspicious values; it cannot independently establish sensor calibration or measurement accuracy."
 }

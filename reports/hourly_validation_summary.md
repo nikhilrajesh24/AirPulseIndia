@@ -5,7 +5,10 @@
 **Hourly API requests:** 4  
 **Hourly validation results:** {"PASS": 1, "REVIEW": 15}  
 **Daily-series validation results:** {"PASS": 6, "REVIEW": 10}  
-**Daily means:** eligible only when at least 18 of 24 hourly readings are present.
+**Daily means:** eligible only when at least 18 of 24 hourly readings are present.  
+**Streamlit-ready panel:** 6 stations, 5 cities, 5 states/UTs.
+
+The app-ready panel is `data/daily_pm25_app_panel.csv`. It contains only stations passing the daily-series rules, with ineligible individual days retained as blank values.
 
 ## Station results
 
