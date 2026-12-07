@@ -6,9 +6,11 @@ This protocol governs the statistical, machine-learning and deep-learning compar
 
 The target is station-level PM2.5 concentration in µg/m³ at one of three frequencies:
 
-- **Daily:** calendar-day mean; one forecast step means the next day.
+- **Daily:** calendar-day mean; each forecast output is one calendar day.
 - **Weekly:** Monday-to-Sunday mean; a week is eligible when at least five of its seven daily means are eligible.
 - **Monthly:** calendar-month mean; a month is eligible when at least 80% of expected hourly observations are present.
+
+At each validation or test origin, the models forecast the entire next block recursively, producing one output per target period. Later outputs within that block use the model's own earlier predictions as lag inputs; they do not use newly observed actual values from within the block.
 
 Daily values are computed from raw hourly readings only when a day has at least 18 valid hourly observations. Weekly values are observation-count-weighted aggregations of eligible daily values. Monthly means are observation-count-weighted aggregations of raw hourly values. The source data are CPCB CAAQM records obtained through the XKDR India Air Quality Database.
 
