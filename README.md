@@ -36,7 +36,9 @@ $env:AUDIT_END = "2025-09-30"
 python scripts/coverage_audit.py
 ```
 
-Do not commit your personal API key. In GitHub Actions, add it as a repository secret named `AQI_API_KEY`.
+Do not commit your personal API key. In GitHub Actions, add it under **Settings → Secrets and variables → Actions → New repository secret** with the name `AQI_API_KEY`.
+
+For a multi-year GitHub audit, also add repository variables `AUDIT_START` and `AUDIT_END` (for example, `2022-01-01` and `2025-09-30`). Then open **Actions → AirPulseIndia data coverage audit → Run workflow**. The workflow reads the secret and variables automatically.
 
 The script splits measurement requests by calendar year and stops if any response is truncated. It does not fill missing readings or silently repair records.
 
@@ -44,9 +46,11 @@ The script splits measurement requests by calendar year and stops if any respons
 
 The first-pass thresholds are intentionally explicit and can be reviewed with the project guide:
 
-- **Strong:** at least 80% estimated annual hourly coverage and at least 10 of 12 months with at least 80% coverage.
-- **Usable:** at least 65% estimated annual hourly coverage and at least 9 months with at least 60% coverage.
+- **Strong:** at least 80% estimated hourly coverage across the audit window and at least 10/12 of its months with at least 80% coverage.
+- **Usable:** at least 65% estimated hourly coverage and at least 9/12 of its months with at least 60% coverage.
 - **Weak:** below the usable threshold.
+
+For multi-year windows, the monthly thresholds are applied proportionally across all included months. The station report also records year-by-year coverage and how many years individually meet the strong threshold.
 
 These are screening thresholds, not proof that the data are unbiased or suitable for health decisions. The final modelling panel will also be checked for long gaps, timestamp duplicates, outliers, station changes and consistent pollutant reporting.
 
