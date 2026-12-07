@@ -1,0 +1,25 @@
+{
+  "source": "XKDR India Air Quality Database",
+  "network": "cpcb_caaqm",
+  "parameter": "PM2.5",
+  "start": "2022-01-01",
+  "end": "2025-09-30",
+  "stations": [
+    {"station_id": "site_1430", "station_name": "Rohini, Delhi - DPCC", "city": "Delhi", "state": "Delhi"},
+    {"station_id": "site_1428", "station_name": "Okhla Phase-2, Delhi - DPCC", "city": "Delhi", "state": "Delhi"},
+    {"station_id": "site_5111", "station_name": "Jadavpur, Kolkata - WBPCB", "city": "Kolkata", "state": "West Bengal"},
+    {"station_id": "site_5129", "station_name": "Bidhannagar, Kolkata - WBPCB", "city": "Kolkata", "state": "West Bengal"},
+    {"station_id": "site_5262", "station_name": "Rajbansi Nagar, Patna - BSPCB", "city": "Patna", "state": "Bihar"},
+    {"station_id": "site_5336", "station_name": "DRM Office Danapur, Patna - BSPCB", "city": "Patna", "state": "Bihar"},
+    {"station_id": "site_1555", "station_name": "Hombegowda Nagar, Bengaluru - KSPCB", "city": "Bengaluru", "state": "Karnataka"},
+    {"station_id": "site_1553", "station_name": "Bapuji Nagar, Bengaluru - KSPCB", "city": "Bengaluru", "state": "Karnataka"},
+    {"station_id": "site_5363", "station_name": "Perungudi, Chennai - TNPCB", "city": "Chennai", "state": "Tamil Nadu"},
+    {"station_id": "site_288", "station_name": "Velachery Res. Area, Chennai - CPCB", "city": "Chennai", "state": "Tamil Nadu"},
+    {"station_id": "site_294", "station_name": "Sanathnagar, Hyderabad - TSPCB", "city": "Hyderabad", "state": "Telangana"},
+    {"station_id": "site_251", "station_name": "ICRISAT Patancheru, Hyderabad - TSPCB", "city": "Hyderabad", "state": "Telangana"},
+    {"station_id": "site_273", "station_name": "Ardhali Bazar, Varanasi - UPPCB", "city": "Varanasi", "state": "Uttar Pradesh"},
+    {"station_id": "site_5475", "station_name": "Maldahiya, Varanasi - UPPCB", "city": "Varanasi", "state": "Uttar Pradesh"},
+    {"station_id": "site_5491", "station_name": "Sector 22, Chandigarh - CPCC", "city": "Chandigarh", "state": "Chandigarh"},
+    {"station_id": "site_5127", "station_name": "Sector-25, Chandigarh - CPCC", "city": "Chandigarh", "state": "Chandigarh"}
+  ]
+}
