@@ -282,15 +282,26 @@ def merge_recent_rows(
 
     # A partial new day/week/month must not blank out a previously complete period.
     old_eligible = old.set_index(["station_id", "period_start"])["eligible"].to_dict()
-    preserve_keys = {
-        (str(sid), period)
-        for sid, period, is_eligible in zip(
-            new["station_id"].astype(str),
-            new["period_start"],
-            new["eligible"].astype(bool),
-        )
-        if not is_eligible and bool(old_eligible.get((str(sid), period), False))
-    }
+    old_counts = pd.to_numeric(
+        old.set_index(["station_id", "period_start"])["hourly_observations"],
+        errors="coerce",
+    ).to_dict()
+    preserve_keys = set()
+    for sid, period, is_eligible, new_count in zip(
+        new["station_id"].astype(str),
+        new["period_start"],
+        new["eligible"].astype(bool),
+        pd.to_numeric(new["hourly_observations"], errors="coerce").fillna(0),
+    ):
+        key = (str(sid), period)
+        previous_was_eligible = bool(old_eligible.get(key, False))
+        previous_count = float(old_counts.get(key, 0) or 0)
+        # Keep a previously usable value when the new API response is partial
+        # or contains fewer source observations than the stored average.
+        if previous_was_eligible and (
+            not is_eligible or float(new_count) < previous_count
+        ):
+            preserve_keys.add(key)
     preserved_complete_overlap = old[
         [
             (str(sid), period) in preserve_keys
