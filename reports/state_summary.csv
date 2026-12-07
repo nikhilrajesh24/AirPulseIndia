@@ -1,4 +1,4 @@
-state_name,stations_with_pm25,strong,usable,weak,stations_with_3plus_strong_years,mean_annual_coverage_pct
+state_name,stations_with_pm25,strong,usable,weak,stations_with_3plus_strong_years,mean_audit_window_coverage_pct
 Uttar Pradesh,55,41,12,2,42,87.98145454545454
 Delhi,39,37,0,2,37,92.39999999999999
 West Bengal,22,14,0,8,14,72.11318181818181

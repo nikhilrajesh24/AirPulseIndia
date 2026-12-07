@@ -1,4 +1,4 @@
-city_name,stations_with_pm25,strong,usable,weak,stations_with_3plus_strong_years,mean_annual_coverage_pct
+city_name,stations_with_pm25,strong,usable,weak,stations_with_3plus_strong_years,mean_audit_window_coverage_pct
 Delhi,39,37,0,2,37,92.39999999999999
 Kolkata,7,7,0,0,7,94.75714285714285
 Lucknow,6,6,0,0,6,95.14666666666666

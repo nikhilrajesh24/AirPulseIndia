@@ -45,8 +45,8 @@
   "states_with_strong_stations": 19,
   "cities_with_strong_stations": 84,
   "thresholds": {
-    "strong": "annual coverage >=80% and >=10 months with >=80% coverage",
-    "usable": "annual coverage >=65% and >=9 months with >=60% coverage",
+    "strong": "audit-window coverage >=80% and >=38/45 months with >=80% coverage",
+    "usable": "audit-window coverage >=65% and >=34/45 months with >=60% coverage",
     "weak": "below usable threshold"
   },
   "coverage_caveat": "Monthly observation count is treated as hourly readings. This is a screening estimate; it does not validate sensor calibration, timestamp uniqueness or source-network quality."
