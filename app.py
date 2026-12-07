@@ -12,6 +12,11 @@ import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
+# Keep TensorFlow's CPU thread usage bounded on small hosted instances.
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "2")
+os.environ.setdefault("TF_NUM_INTEROP_THREADS", "2")
 DATA_DIR = ROOT / "data"
 REPORTS_DIR = ROOT / "reports"
 
@@ -82,7 +87,7 @@ def load_panel(frequency_label: str) -> pd.DataFrame:
     return frame.sort_values(["station_id", "period_start"]).reset_index(drop=True)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def load_json_report(filename: str) -> dict[str, Any]:
     path = REPORTS_DIR / filename
     if not path.exists():
@@ -91,7 +96,7 @@ def load_json_report(filename: str) -> dict[str, Any]:
         return json.load(handle)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def load_csv_report(filename: str) -> pd.DataFrame:
     path = REPORTS_DIR / filename
     if not path.exists():
