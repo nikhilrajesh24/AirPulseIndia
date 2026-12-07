@@ -1,0 +1,53 @@
+name: AirPulseIndia frequency-balanced audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/frequency_audit.py"
+      - "tests/test_frequency_audit.py"
+      - "requirements.txt"
+      - ".github/workflows/frequency-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  frequency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AQI_API_KEY: ${{ secrets.AQI_API_KEY }}
+      FREQUENCY_AUDIT_END: "2026-10-31"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Audit all CPCB PM2.5 stations across frequencies and windows
+        run: python scripts/frequency_audit.py
+      - name: Commit frequency audit reports
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f reports/frequency_*.csv reports/frequency_*.json reports/frequency_*.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish frequency-balanced PM2.5 station audit"
+            git pull --rebase origin main
+            git push
+          fi
+      - name: Upload frequency audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: airpulseindia-frequency-audit
+          path: reports/frequency_*
+          if-no-files-found: error
+          retention-days: 30
