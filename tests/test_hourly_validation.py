@@ -58,7 +58,7 @@ def test_negative_and_extreme_values_are_flagged_without_deleting_extremes():
     values[0] = -1.0
     values[1] = 1100.0
     raw = _raw(times, values)
-    summary, _ = analyse_station(STATION, raw, date(2024, 1, 1), date(2024, 1, 31))
+    summary, _, _ = analyse_station(STATION, raw, date(2024, 1, 1), date(2024, 1, 31))
 
     assert summary["negative_value_rows"] == 1
     assert summary["values_over_1000"] == 1
