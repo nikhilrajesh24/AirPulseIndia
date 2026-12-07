@@ -69,7 +69,7 @@ We test the models as if we were standing in the past: give them only the readin
 |---|---|
 | **First 65% — training** | The models learn from this earlier history. |
 | **Next 20% — validation** | We run five forecast rounds. Before each round, the training history grows to include readings that would by then have become available. |
-| **Last 15% — final test** | We make one final forecast on this later period. Its results are not used to change model settings or choose a winner. |
+| **Last 15% — final test** | We score the models on this later period and report the results separately. We do not use them to retune the models. |
 
 In each validation round, the model forecasts a block of future periods. For later steps in that block, it uses its own earlier predictions — not the actual future readings. This is closer to how a real forecast would be made.
 
