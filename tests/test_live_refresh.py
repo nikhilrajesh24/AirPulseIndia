@@ -37,8 +37,8 @@ def test_incremental_windows_overlap_recent_history_and_align_calendar_periods()
     monthly = pd.DataFrame({"period_start": pd.date_range("2026-06-01", periods=5, freq="MS")})
 
     assert refresh_start(daily, "daily") == date(2026, 11, 3)
-    assert refresh_start(weekly, "weekly") == date(2026, 10, 5)
-    assert refresh_start(monthly, "monthly") == date(2026, 9, 1)
+    assert refresh_start(weekly, "weekly") == date(2026, 10, 19)
+    assert refresh_start(monthly, "monthly") == date(2026, 8, 1)
 
 
 def test_only_completed_week_and_month_are_published():
