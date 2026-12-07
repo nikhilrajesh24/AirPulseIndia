@@ -15,9 +15,6 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Python 3.11 is recommended.
-
-To put it online, create an app at [Streamlit Community Cloud](https://share.streamlit.io/), select this repository, choose the `main` branch and set `app.py` as the main file. The app uses the data files already saved in this repository, so it does not need the private XKDR API key.
 
 ## What you can do
 
