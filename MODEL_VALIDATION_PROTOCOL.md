@@ -4,13 +4,13 @@
 
 We want to know whether a model can forecast PM2.5 readings it has not seen. The fairest way to find out is to **go back to an earlier point in time, give the model only the readings it would have had then, ask it to forecast the next block, and compare its estimates with the readings that were actually recorded**.
 
-We repeat this at five points in the timeline. After that, we run one final check on a later period that was not used to compare or choose the models.
+We repeat this at five points in the timeline. After that, we score the models on one later period that was held back until the validation exercise was complete.
 
 | Part of the timeline | What happens |
 |---|---|
 | First 65% — training | The models learn from this earlier history. |
 | Next 20% — validation | We run five forecast rounds, moving forward through time. |
-| Last 15% — final test | We make one last set of forecasts on this later period. We do not use its results to change the models. |
+| Last 15% — final test | We score the models on one later period. We report these results separately and do not use them to retune the models. |
 
 The split is based on calendar periods, separately for daily, weekly and monthly data. We keep the dates in order; we never shuffle old and new readings together.
 
@@ -32,7 +32,7 @@ This is called an *expanding-window test*: the model gets more past information 
 
 Once the validation rounds are complete, we train each model again using all readings available before the final 15% begins. We then forecast that entire last block.
 
-The final test is kept separate from model comparison and tuning. Its purpose is to check whether the methods' performance on a later, unseen period is broadly consistent with what we saw during validation.
+We report the final-test scores separately from the validation scores. This gives us an independent check on how the methods perform later in time. We do not feed those results back into the models or use them to retune their settings.
 
 ## 2. How do we stop future information from sneaking in?
 
@@ -43,7 +43,7 @@ A forecast is only a fair test when the model does not get clues from the future
 - **Missing readings stay missing.** We do not fill a gap with an invented value, carry an old value forward, or treat a missing period as ground truth.
 - **Scaling uses training data only.** The mean and standard deviation used to scale a station's readings are calculated from the history available before that forecast round.
 - **Only known calendar information is added.** The models can use the time of year (such as the day of the year, week of the year or month). They do not receive future weather, traffic or emissions data.
-- **The final test stays out of model decisions.** Its readings do not affect model settings, scaling or training before the final forecast is made.
+- **The final test stays out of model decisions.** Its readings do not affect model settings, scaling or training before the final forecast is made. We can compare the final scores across methods, but we do not use those scores to keep changing the models.
 
 The models use fixed settings in this benchmark; we do not run a large hyperparameter search and keep changing settings until one method looks best. Should we tune models in a later version, that work must use validation data only. The final test must remain untouched until the end.
 
