@@ -1,71 +1,71 @@
 # AirPulseIndia — PM2.5 station coverage audit
 
-Period: 2024-01-01 to 2024-12-31  
+Period: 2022-01-01 to 2025-09-30  
 Network: CPCB CAAQM  
-Stations with PM2.5 observations: 536  
-States: 31  
-Cities: 281
+Stations with PM2.5 observations: 555  
+States: 32  
+Cities: 291
 
 ## Quality bands
 
 {
-  "strong": 356,
-  "usable": 98,
-  "weak": 82
+  "weak": 257,
+  "strong": 176,
+  "usable": 122
 }
 
 ## State summary
 
-    state_name  stations_with_pm25  strong  usable  weak  stations_with_3plus_strong_years  mean_annual_coverage_pct
-   Maharashtra                  91      65      11    15                                 0                 84.143516
- Uttar Pradesh                  53      49       4     0                                 0                 93.254906
-     Rajasthan                  46      41       5     0                                 0                 94.097826
-         Delhi                  39      33       4     2                                 0                 92.716923
-     Karnataka                  39      22      12     5                                 0                 83.630513
-       Haryana                  30      21       7     2                                 0                 85.853000
-Madhya Pradesh                  29      21       3     5                                 0                 83.407241
-        Odisha                  19      16       3     0                                 0                 91.825789
-   West Bengal                  22      15       0     7                                 0                 79.857727
-         Bihar                  32      14      14     4                                 0                 82.696250
-       Gujarat                  17      10       4     3                                 0                 80.791765
-    Tamil Nadu                  34       8       5    21                                 0                 54.792647
-        Punjab                   8       8       0     0                                 0                 95.131250
-  Chhattisgarh                  14       7       5     2                                 0                 83.862857
-         Assam                   9       6       3     0                                 0                 86.966667
-     Telangana                  14       5       6     3                                 0                 80.159286
-Andhra Pradesh                  11       5       5     1                                 0                 84.911818
-    Chandigarh                   3       3       0     0                                 0                 96.706667
-   Uttarakhand                   3       3       0     0                                 0                 94.340000
-        Kerala                   7       1       4     2                                 0                 70.358571
+      state_name  stations_with_pm25  strong  usable  weak  stations_with_3plus_strong_years  mean_annual_coverage_pct
+   Uttar Pradesh                  55      41      12     2                                42                 87.981455
+           Delhi                  39      37       0     2                                37                 92.400000
+     West Bengal                  22      14       0     8                                14                 72.113182
+           Bihar                  35      13      17     5                                13                 79.833714
+       Karnataka                  40      13       8    19                                15                 70.317250
+  Madhya Pradesh                  29      10       8    11                                14                 69.360345
+       Rajasthan                  46       8       2    36                                18                 69.270652
+          Punjab                   8       8       0     0                                 8                 94.282500
+     Maharashtra                  95       7      18    70                                10                 59.744421
+       Telangana                  14       4       8     2                                 4                 79.047857
+         Gujarat                  17       4       6     7                                 7                 75.587059
+      Tamil Nadu                  36       4       5    27                                 4                 48.351111
+         Haryana                  31       3      21     7                                16                 70.322903
+  Andhra Pradesh                  12       3       1     8                                 4                 66.735833
+      Chandigarh                   3       3       0     0                                 3                 93.756667
+           Assam                   9       1       3     5                                 3                 70.294444
+    Chhattisgarh                  14       1       0    13                                 3                 64.490714
+Himachal Pradesh                   1       1       0     0                                 1                 89.210000
+      Puducherry                   1       1       0     0                                 1                 92.140000
+          Kerala                   9       0       6     3                                 0                 65.137778
 
 ## City summary
 
-       city_name  stations_with_pm25  strong  usable  weak  stations_with_3plus_strong_years  mean_annual_coverage_pct
-           Delhi                  39      33       4     2                                 0                 92.716923
-          Mumbai                  28      20       2     6                                 0                 84.587500
-       Bengaluru                  11       7       4     0                                 0                 89.424545
-         Chennai                   9       7       0     2                                 0                 77.132222
-         Kolkata                   7       7       0     0                                 0                 96.968571
-       Ahmedabad                   9       6       2     1                                 0                 85.060000
-          Jaipur                   6       6       0     0                                 0                 95.630000
-         Lucknow                   6       6       0     0                                 0                 95.868333
-       Moradabad                   6       6       0     0                                 0                 93.226667
-           Patna                   6       6       0     0                                 0                 93.846667
-       Hyderabad                  14       5       6     3                                 0                 80.159286
-     Navi Mumbai                   7       5       1     1                                 0                 83.691429
-            Agra                   6       5       1     0                                 0                 90.491667
-         Jodhpur                   5       5       0     0                                 0                 96.380000
-            Pune                   7       4       1     2                                 0                 72.012857
-       Ghaziabad                   4       4       0     0                                 0                 96.442500
-          Nashik                   4       4       0     0                                 0                 94.585000
-           Noida                   4       4       0     0                                 0                 95.522500
-Pimpri-Chinchwad                   8       3       1     4                                 0                 70.197500
-        Jabalpur                   4       3       1     0                                 0                 90.425000
-          Nagpur                   4       3       1     0                                 0                 92.507500
-        Varanasi                   4       3       1     0                                 0                 90.985000
-          Howrah                   5       3       0     2                                 0                 70.782000
-        Gurugram                   4       3       0     1                                 0                 77.925000
-         Gwalior                   4       3       0     1                                 0                 83.705000
+    city_name  stations_with_pm25  strong  usable  weak  stations_with_3plus_strong_years  mean_annual_coverage_pct
+        Delhi                  39      37       0     2                                37                 92.400000
+      Kolkata                   7       7       0     0                                 7                 94.757143
+      Lucknow                   6       6       0     0                                 6                 95.146667
+         Agra                   6       5       1     0                                 5                 90.738333
+        Patna                   6       5       1     0                                 6                 93.405000
+    Hyderabad                  14       4       8     2                                 4                 79.047857
+      Chennai                   9       4       3     2                                 4                 77.373333
+    Moradabad                   7       4       2     1                                 4                 74.978571
+    Ghaziabad                   4       4       0     0                                 3                 94.870000
+        Noida                   4       4       0     0                                 4                 93.925000
+       Mumbai                  29       3      13    13                                 6                 69.073448
+    Bengaluru                  12       3       4     5                                 4                 72.492500
+     Varanasi                   4       3       1     0                                 4                 91.077500
+       Howrah                   5       3       0     2                                 3                 68.014000
+       Kanpur                   4       3       0     1                                 3                 78.070000
+   Chandigarh                   3       3       0     0                                 3                 93.756667
+         Gaya                   3       3       0     0                                 2                 91.496667
+    Prayagraj                   3       3       0     0                                 3                 93.576667
+     Gurugram                   4       2       2     0                                 2                 76.217500
+       Jaipur                   6       2       1     3                                 3                 77.583333
+       Meerut                   3       2       1     0                                 2                 91.323333
+  Muzaffarpur                   3       2       1     0                                 2                 90.590000
+    Bhagalpur                   2       2       0     0                                 2                 87.650000
+Greater Noida                   2       2       0     0                                 2                 95.730000
+    Ahmedabad                   9       1       4     4                                 3                 74.988889
 
 ## Screening thresholds
 

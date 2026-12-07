@@ -2,8 +2,8 @@
   "source": "XKDR India Air Quality Database",
   "network": "CPCB CAAQM only",
   "parameter": "PM2.5",
-  "audit_start": "2024-01-01",
-  "audit_end": "2024-12-31",
+  "audit_start": "2022-01-01",
+  "audit_end": "2025-09-30",
   "source_metadata": {
     "schema_version": "v1",
     "exported_at": "2026-11-24T06:54:03+00:00",
@@ -34,16 +34,16 @@
     "max_rows_per_query": null,
     "query_timeout_seconds": 90.0
   },
-  "stations_with_pm25_observations": 536,
-  "states_with_pm25_observations": 31,
-  "cities_with_pm25_observations": 281,
+  "stations_with_pm25_observations": 555,
+  "states_with_pm25_observations": 32,
+  "cities_with_pm25_observations": 291,
   "quality_bands": {
-    "strong": 356,
-    "usable": 98,
-    "weak": 82
+    "weak": 257,
+    "strong": 176,
+    "usable": 122
   },
-  "states_with_strong_stations": 23,
-  "cities_with_strong_stations": 192,
+  "states_with_strong_stations": 19,
+  "cities_with_strong_stations": 84,
   "thresholds": {
     "strong": "annual coverage >=80% and >=10 months with >=80% coverage",
     "usable": "annual coverage >=65% and >=9 months with >=60% coverage",
