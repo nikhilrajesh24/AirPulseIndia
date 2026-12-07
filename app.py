@@ -921,7 +921,7 @@ def model_comparison() -> None:
         selected_metrics = selected_metrics.loc[
             selected_metrics["station_id"].astype(str) == selected_station
         ]
-        scope_label = station_lookup[selected_station]
+        scope_label = f"One station — {station_lookup[selected_station]}"
 
     for column in ["mae", "rmse", "smape_pct", "n_targets"]:
         selected_metrics[column] = pd.to_numeric(selected_metrics[column], errors="coerce")
