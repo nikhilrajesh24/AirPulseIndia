@@ -108,6 +108,26 @@ def test_partial_period_does_not_erase_a_previously_complete_average():
     assert pd.isna(b_day_4.iloc[0]["pm25_mean_ug_m3"])
 
 
+def test_lower_coverage_refresh_does_not_replace_a_better_supported_value():
+    old = _panel_rows()
+    new = old.copy()
+    new.loc[
+        (new["station_id"] == "a")
+        & (new["period_start"] == pd.Timestamp("2026-11-02")),
+        ["pm25_mean_ug_m3", "hourly_observations"],
+    ] = [99.0, 18]
+
+    merged = merge_recent_rows(
+        old, new, date(2026, 11, 2), date(2026, 11, 2)
+    )
+    saved = merged[
+        (merged["station_id"] == "a")
+        & (merged["period_start"] == pd.Timestamp("2026-11-02"))
+    ].iloc[0]
+    assert saved["pm25_mean_ug_m3"] == 2.0
+    assert saved["hourly_observations"] == 24
+
+
 def test_merge_replaces_good_station_rows_but_preserves_rejected_station_history():
     old = _panel_rows()
     new_rows = []
