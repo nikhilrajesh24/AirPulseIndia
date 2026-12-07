@@ -1,0 +1,38 @@
+name: AirPulseIndia Streamlit app check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "requirements.txt"
+      - "data/frequency_*_model_panel.csv"
+      - "tests/test_streamlit_app.py"
+      - ".streamlit/config.toml"
+      - ".github/workflows/streamlit-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  streamlit-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install application dependencies
+        run: pip install -r requirements.txt
+      - name: Compile application and test suite
+        run: python -m compileall -q app.py scripts tests
+      - name: Run unit and Streamlit smoke tests
+        run: python -m pytest -q
