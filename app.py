@@ -144,16 +144,16 @@ DATA_DOI_URL = "https://doi.org/10.5281/zenodo.24869180"
 
 
 def source_links() -> None:
-    st.markdown("**Original data and source links**")
+    st.markdown("**Where the data comes from**")
     st.markdown(
-        f"[XKDR India Air Quality Database]({XKDR_DATA_URL}) · "
-        f"[XKDR data/API access]({XKDR_API_URL}) · "
+        f"[XKDR's India Air Quality Database]({XKDR_DATA_URL}) · "
+        f"[XKDR data access]({XKDR_API_URL}) · "
         f"[XKDR API documentation]({XKDR_API_DOCS_URL})"
     )
     st.markdown(
-        f"[CPCB CAAQMS monitoring portal]({CPCB_CAAQMS_URL}) · "
-        f"[CPCB all-India station list]({CPCB_STATION_LIST_URL}) · "
-        f"[Archived dataset and citation]({DATA_DOI_URL})"
+        f"[CPCB monitoring dashboard]({CPCB_CAAQMS_URL}) · "
+        f"[CPCB's station list]({CPCB_STATION_LIST_URL}) · "
+        f"[Dataset record and citation]({DATA_DOI_URL})"
     )
     st.caption(
         "AirPulse India uses CPCB CAAQMS PM2.5 observations accessed through the "
@@ -176,69 +176,86 @@ def history_interpretation(
     station: pd.DataFrame,
     eligible: pd.Series,
 ) -> str:
-    total_periods = len(station)
-    usable_periods = int(eligible.notna().sum())
-    missing_periods = total_periods - usable_periods
-    coverage = (usable_periods / total_periods * 100.0) if total_periods else 0.0
+    """Turn the selected station's readings into a short, factual explanation."""
     values = eligible.dropna().astype(float)
+    total_periods = len(station)
+    usable_periods = len(values)
+    missing_periods = total_periods - usable_periods
+    coverage = usable_periods / total_periods * 100.0 if total_periods else 0.0
+
     latest = float(values.iloc[-1])
     median = float(values.median())
     latest_date = station.loc[eligible.notna(), "period_start"].iloc[-1]
-    latest_vs_median = percentage_change(latest, median)
+    start_date = station["period_start"].min()
+    end_date = station["period_start"].max()
+    difference = percentage_change(latest, median)
 
-    if latest_vs_median is None:
-        position_text = "The latest value can be compared with the station's historical median."
-    elif latest_vs_median >= 0:
-        position_text = (
-            f"The latest usable {frequency.lower()} average is {latest:.1f} µg/m³, "
-            f"which is {latest_vs_median:.1f}% above this station's median of {median:.1f} µg/m³."
+    if difference is None:
+        latest_text = (
+            f"The latest {frequency.lower()} average is **{latest:.1f} µg/m³**. "
+            f"The historical median is **{median:.1f} µg/m³**."
+        )
+    elif abs(difference) < 0.05:
+        latest_text = (
+            f"The latest {frequency.lower()} average, **{latest:.1f} µg/m³**, "
+            "is very close to this station's historical median."
+        )
+    elif difference > 0:
+        latest_text = (
+            f"The latest {frequency.lower()} average is **{latest:.1f} µg/m³**. "
+            f"That's **{difference:.1f}% above** this station's historical median "
+            f"of {median:.1f} µg/m³."
         )
     else:
-        position_text = (
-            f"The latest usable {frequency.lower()} average is {latest:.1f} µg/m³, "
-            f"which is {abs(latest_vs_median):.1f}% below this station's median of {median:.1f} µg/m³."
+        latest_text = (
+            f"The latest {frequency.lower()} average is **{latest:.1f} µg/m³**. "
+            f"That's **{abs(difference):.1f}% below** this station's historical median "
+            f"of {median:.1f} µg/m³."
         )
 
     recent_text = ""
-    if len(values) >= 8:
-        split_at = max(1, int(np.floor(len(values) * 0.8)))
+    if usable_periods >= 8:
+        split_at = max(1, int(np.floor(usable_periods * 0.8)))
         earlier_median = float(values.iloc[:split_at].median())
         recent_median = float(values.iloc[split_at:].median())
-        change = percentage_change(recent_median, earlier_median)
-        if change is not None:
-            direction = "higher" if change > 0 else "lower" if change < 0 else "at the same level as"
-            if change == 0:
+        recent_change = percentage_change(recent_median, earlier_median)
+        if recent_change is not None:
+            if abs(recent_change) < 0.05:
                 recent_text = (
-                    f"The median across the most recent fifth of usable periods is "
-                    f"{recent_median:.1f} µg/m³, the same as the earlier-period median."
+                    f"Looking at the most recent fifth of usable periods, the median "
+                    f"is {recent_median:.1f} µg/m³ — almost unchanged from the earlier "
+                    f"periods ({earlier_median:.1f} µg/m³)."
+                )
+            elif recent_change > 0:
+                recent_text = (
+                    f"Across the most recent fifth of usable periods, the median is "
+                    f"{recent_median:.1f} µg/m³. That's {recent_change:.1f}% higher "
+                    f"than the earlier-period median of {earlier_median:.1f} µg/m³."
                 )
             else:
                 recent_text = (
-                    f"The median across the most recent fifth of usable periods is "
-                    f"{recent_median:.1f} µg/m³, {abs(change):.1f}% {direction} than "
-                    f"the earlier-period median of {earlier_median:.1f} µg/m³."
+                    f"Across the most recent fifth of usable periods, the median is "
+                    f"{recent_median:.1f} µg/m³. That's {abs(recent_change):.1f}% lower "
+                    f"than the earlier-period median of {earlier_median:.1f} µg/m³."
                 )
 
-    gap_text = (
-        f"{usable_periods} of {total_periods} expected {frequency.lower()} periods "
-        f"meet the project's coverage rule ({coverage:.1f}%); {missing_periods} "
-        f"periods are left blank."
+    coverage_text = (
+        f"We have **{usable_periods} of {total_periods} periods** for this station "
+        f"({coverage:.1f}%); {missing_periods} periods did not meet the data checks "
+        "and are left blank."
     )
-    period_text = (
-        f"The selected station is **{station_name}** in **{city}, {state}**. "
-        f"Its panel runs from {station['period_start'].min():%d %b %Y} to "
-        f"{station['period_start'].max():%d %b %Y}; the latest usable reading is "
-        f"dated {latest_date:%d %b %Y}."
+    opening = (
+        f"You're looking at **{station_name}** in **{city}, {state}**. "
+        f"The available {frequency.lower()} history runs from {start_date:%d %b %Y} "
+        f"to {end_date:%d %b %Y}. The latest usable reading is from "
+        f"{latest_date:%d %b %Y}."
     )
-    paragraphs = [period_text, position_text, gap_text]
-    if recent_text:
-        paragraphs.append(recent_text)
-    paragraphs.append(
-        "This describes the selected station's recorded history only; it does not "
-        "explain why PM2.5 changed or establish a cause."
+    parts = [opening, latest_text, recent_text, coverage_text]
+    parts.append(
+        "This is a summary of what the station recorded. It doesn't tell us what "
+        "caused the levels to rise or fall."
     )
-    return " ".join(paragraphs)
-
+    return "\n\n".join(part for part in parts if part)
 
 def forecast_interpretation(
     forecast: pd.DataFrame,
@@ -250,74 +267,79 @@ def forecast_interpretation(
     latest_observation: float,
 ) -> tuple[str, pd.DataFrame]:
     if forecast.empty:
-        return "No forecast values are available for this selection.", pd.DataFrame()
+        return "No forecast values were returned for these choices.", pd.DataFrame()
 
     ordered = forecast.sort_values("target_date")
-    grouped = ordered.groupby(["model", "model_name"], sort=False)
     rows = []
-    for (model_key, model_name), group in grouped:
+    for (model_key, model_name), group in ordered.groupby(["model", "model_name"], sort=False):
         values = group["forecast_pm25_ug_m3"].astype(float).to_numpy()
         rows.append({
             "Method": model_name,
-            "Average over selected horizon": float(np.mean(values)),
-            "First forecast period": float(values[0]),
-            "Last forecast period": float(values[-1]),
+            "Average PM2.5 across forecast": float(np.mean(values)),
+            "First forecast": float(values[0]),
+            "Last forecast": float(values[-1]),
             "Lowest forecast": float(np.min(values)),
             "Highest forecast": float(np.max(values)),
         })
-    by_model = pd.DataFrame(rows).sort_values("Average over selected horizon")
-    low = float(by_model["Average over selected horizon"].iloc[0])
-    high = float(by_model["Average over selected horizon"].iloc[-1])
-    spread = high - low
-    count = len(by_model)
-    mean_at_end = float(by_model["Last forecast period"].mean())
-    endpoint_change = percentage_change(mean_at_end, latest_observation)
 
+    by_model = pd.DataFrame(rows).sort_values("Average PM2.5 across forecast")
+    low = float(by_model.iloc[0]["Average PM2.5 across forecast"])
+    high = float(by_model.iloc[-1]["Average PM2.5 across forecast"])
+    spread = high - low
     low_model = str(by_model.iloc[0]["Method"])
     high_model = str(by_model.iloc[-1]["Method"])
-    sentence_one = (
-        f"For **{station_name}** in **{city}, {state}**, the {count} available methods "
-        f"were run for the next **{horizon} {PANELS[frequency]['unit']}**. Their average "
-        f"PM2.5 estimates over that horizon range from **{low:.1f} to {high:.1f} µg/m³**. "
-        f"{low_model} gives the lowest horizon-average estimate and {high_model} the highest."
+    end_average = float(by_model["Last forecast"].mean())
+    end_change = percentage_change(end_average, latest_observation)
+
+    opening = (
+        f"For **{station_name}** in **{city}, {state}**, the models have been asked "
+        f"to look **{horizon} {PANELS[frequency]['unit']} ahead**. Across that period, "
+        f"their average forecasts range from **{low:.1f} to {high:.1f} µg/m³**. "
+        f"{low_model} gives the lower average; {high_model} gives the higher one."
     )
-    sentence_two = (
-        f"The difference between the lowest and highest horizon-average estimates is "
-        f"{spread:.1f} µg/m³. This is disagreement between forecasting methods, not a "
-        f"statistical confidence interval."
-    )
-    if endpoint_change is None:
-        sentence_three = (
-            f"At the end of the forecast horizon, the average across methods is "
-            f"{mean_at_end:.1f} µg/m³; the latest recorded station value is "
-            f"{latest_observation:.1f} µg/m³."
-        )
-    elif endpoint_change > 0:
-        sentence_three = (
-            f"At the end of the horizon, the average across methods is "
-            f"{mean_at_end:.1f} µg/m³, {endpoint_change:.1f}% above the latest recorded "
-            f"value of {latest_observation:.1f} µg/m³."
-        )
-    elif endpoint_change < 0:
-        sentence_three = (
-            f"At the end of the horizon, the average across methods is "
-            f"{mean_at_end:.1f} µg/m³, {abs(endpoint_change):.1f}% below the latest "
-            f"recorded value of {latest_observation:.1f} µg/m³."
+    if spread < 0.05:
+        agreement = (
+            "The methods are giving very similar average forecasts, so there is little "
+            "difference between their overall estimates."
         )
     else:
-        sentence_three = (
-            f"At the end of the horizon, the average across methods is approximately "
-            f"the same as the latest recorded value ({latest_observation:.1f} µg/m³)."
+        agreement = (
+            f"That is a spread of **{spread:.1f} µg/m³** between the lowest and highest "
+            "average forecasts. This shows how much the methods differ; it is not a "
+            "confidence interval or a guarantee that the actual reading will fall in this range."
         )
-    explanation = " ".join([
-        sentence_one,
-        sentence_two,
-        sentence_three,
-        "These are model projections based on past PM2.5 and calendar information. "
-        "They are not live readings and do not include future weather, traffic, emissions or events.",
-    ])
-    return explanation, by_model
 
+    if end_change is None:
+        ending = (
+            f"At the end of the forecast, the average across methods is "
+            f"{end_average:.1f} µg/m³. The latest recorded value was "
+            f"{latest_observation:.1f} µg/m³."
+        )
+    elif abs(end_change) < 0.05:
+        ending = (
+            f"By the final forecast period, the average across methods is close to "
+            f"the latest recorded value ({latest_observation:.1f} µg/m³): "
+            f"{end_average:.1f} µg/m³."
+        )
+    elif end_change > 0:
+        ending = (
+            f"By the final forecast period, the average across methods is "
+            f"{end_average:.1f} µg/m³, {end_change:.1f}% above the latest recorded "
+            f"value of {latest_observation:.1f} µg/m³."
+        )
+    else:
+        ending = (
+            f"By the final forecast period, the average across methods is "
+            f"{end_average:.1f} µg/m³, {abs(end_change):.1f}% below the latest "
+            f"recorded value of {latest_observation:.1f} µg/m³."
+        )
+
+    caveat = (
+        "These are estimates based on past PM2.5 readings and calendar patterns. "
+        "They are not future measurements, and the models do not have forecasts for "
+        "weather, traffic or emissions to work with."
+    )
+    return "\n\n".join([opening, agreement, ending, caveat]), by_model
 
 def comparison_interpretation(
     view: pd.DataFrame,
@@ -328,7 +350,8 @@ def comparison_interpretation(
     station_count: int,
 ) -> str:
     if view.empty:
-        return "There are no scores for the selected filters."
+        return "There aren't any scores for these choices yet."
+
     ordered = view.sort_values(f"{metric}_median")
     winner = ordered.iloc[0]
     best_name = str(winner["Method"])
@@ -339,53 +362,70 @@ def comparison_interpretation(
     points = int(winner["scored_target_points"])
 
     if metric == "mae":
-        metric_text = "typical absolute error"
-        unit = "µg/m³"
+        metric_name, unit = "median absolute error", "µg/m³"
     elif metric == "rmse":
-        metric_text = "error score, which gives extra weight to larger misses"
-        unit = "µg/m³"
+        metric_name, unit = "median RMSE", "µg/m³"
     else:
-        metric_text = "symmetric percentage error"
-        unit = "%"
+        metric_name, unit = "median sMAPE", "%"
 
     if len(ordered) > 1:
         runner_up = ordered.iloc[1]
         runner_score = float(runner_up[f"{metric}_median"])
-        if runner_score > 0:
-            advantage = (runner_score - best_score) / runner_score * 100.0
+        advantage = (
+            (runner_score - best_score) / runner_score * 100.0
+            if runner_score > 0 else 0.0
+        )
+        if abs(runner_score - best_score) < 1e-9:
             comparison = (
-                f"It is {advantage:.1f}% lower than the next-lowest result, "
-                f"{runner_up['Method']} ({runner_score:.2f} {unit})."
-            ) if advantage >= 0 else (
-                f"The next-lowest result is {runner_up['Method']} ({runner_score:.2f} {unit})."
+                f"{runner_up['Method']} has the same median score "
+                f"({runner_score:.2f} {unit}), so the two methods are level on this measure."
+            )
+        elif advantage > 0:
+            comparison = (
+                f"The next closest is {runner_up['Method']} at {runner_score:.2f} {unit}; "
+                f"{best_name}'s score is {advantage:.1f}% lower."
             )
         else:
-            comparison = f"The next-lowest result is {runner_up['Method']} ({runner_score:.2f} {unit})."
+            comparison = f"The next closest is {runner_up['Method']} at {runner_score:.2f} {unit}."
     else:
-        comparison = "Only one method has a score for these filters, so there is no model-to-model comparison."
+        comparison = "Only one method has a score for these choices, so there is nothing to compare it with."
 
-    if q75 >= q25:
-        range_text = (
-            f"For {best_name}, the middle half of the station/fold scores runs from "
-            f"{q25:.2f} to {q75:.2f} {unit}."
+    if scope_label == "All stations in this time scale":
+        location_text = f"across all {station_count} stations in this group"
+    elif scope_label.startswith("One station"):
+        location_text = scope_label.replace("One station", "").strip(" —-")
+    else:
+        location_text = f"stations in {scope_label}"
+
+    if records > 1:
+        spread_text = (
+            f"For {best_name}, the middle half of the scores runs from "
+            f"{q25:.2f} to {q75:.2f} {unit}. This shows how much its results "
+            "vary from one station or forecast round to another."
         )
     else:
-        range_text = ""
+        spread_text = (
+            "There is only one station-and-period result behind this score, "
+            "so there is no wider range to show."
+        )
 
-    place = (
-        f"across {station_count} stations"
-        if scope_label == "All included stations"
-        else scope_label
+    count_text = (
+        f"We're basing this on {records:,} station-and-forecast-round results, "
+        f"covering {points:,} forecast periods."
     )
-    return (
-        f"For the **{frequency.lower()} forecasting task**, using the **{segment_label.lower()}** "
-        f"results for **{place}**, **{best_name}** has the lowest median {metric_text}: "
-        f"**{best_score:.2f} {unit}**. {comparison} {range_text} "
-        f"The comparison contains {records:,} station-and-forecast-round scores covering "
-        f"{points:,} scored target periods. The best result here is the best for the "
-        f"filters shown; it does not mean this method wins at every individual station."
+    closing = (
+        "This is the strongest result for the choices above. A different method may "
+        "do better at another station or in another period."
     )
-
+    return "\n\n".join([
+        f"For the **{frequency.lower()}** forecasts in the **{segment_label.lower()}**, "
+        f"looking at **{location_text}**, **{best_name}** has the lowest {metric_name}: "
+        f"**{best_score:.2f} {unit}**.",
+        comparison,
+        spread_text,
+        count_text,
+        closing,
+    ])
 
 def history_chart(frame: pd.DataFrame) -> go.Figure:
     fig = go.Figure()
@@ -567,13 +607,13 @@ def page_header() -> None:
     st.markdown('<div class="eyebrow">India · CPCB monitoring stations · PM2.5</div>', unsafe_allow_html=True)
     st.title("AirPulse India")
     st.markdown(
-        '<div class="intro">A simple way to explore air-quality data and compare methods for forecasting PM2.5.</div>',
+        '<div class="intro">Explore air-quality readings from across India and see how different methods try to predict future PM2.5 levels.</div>',
         unsafe_allow_html=True,
     )
 
 
 def overview() -> None:
-    st.header("What this project does")
+    st.header("A quick look at AirPulse India")
     st.write(
         "AirPulse India studies whether past PM2.5 readings can help predict future "
         "readings at individual monitoring stations. It compares statistical, "
@@ -584,7 +624,7 @@ def overview() -> None:
         "cubic metre (µg/m³). Daily, weekly and monthly averages are studied separately."
     )
 
-    st.header("The data used in this project")
+    st.header("Where the readings come from")
     st.write(
         "The measurements originate from India's Continuous Ambient Air Quality "
         "Monitoring network. AirPulse accesses the CPCB PM2.5 records through the "
@@ -616,7 +656,7 @@ def overview() -> None:
     ])
     st.dataframe(summary, use_container_width=True, hide_index=True)
 
-    with st.expander("Why are there different stations for daily, weekly and monthly forecasts?"):
+    with st.expander("Why does the number of stations change with the time scale?"):
         st.write(
             "A station may have enough complete records to support monthly averages but "
             "not enough consistent records for daily forecasting, or vice versa. We "
@@ -624,7 +664,7 @@ def overview() -> None:
             "meet that frequency's requirements. The three station counts should not "
             "be added together because some stations appear in more than one panel."
         )
-    with st.expander("What does 'usable average' mean?"):
+    with st.expander("When do we count an average as usable?"):
         st.write(
             "A period is counted as usable only when it meets the project's observation "
             "coverage rule. Periods that fail the rule remain blank. We do not fill "
@@ -633,17 +673,17 @@ def overview() -> None:
 
 
 def station_explorer() -> None:
-    st.header("Explore a monitoring station")
+    st.header("Look at a station's past readings")
     st.write(
         "Choose a time scale, city and station to see the PM2.5 readings available for "
         "that location. This page shows recorded historical data; it does not show forecasts."
     )
-    frequency = st.selectbox("Show readings by", list(PANELS), key="history_frequency")
+    frequency = st.selectbox("Group readings by", list(PANELS), key="history_frequency")
     frame = load_panel(frequency)
     city, state, station_id, station = choose_station(frame, "history")
     eligible = station["pm25_mean_ug_m3"].dropna()
     if eligible.empty:
-        st.warning("There are no usable PM2.5 averages for this station in the selected period.")
+        st.warning("We couldn't find any periods that meet the data checks for this station and time scale.")
         return
 
     st.subheader(f"{city}, {state}")
@@ -651,11 +691,11 @@ def station_explorer() -> None:
     latest_row = station.loc[station["pm25_mean_ug_m3"].notna()].iloc[-1]
     c1, c2, c3 = st.columns(3)
     c1.metric("Latest recorded average", f"{latest_row['pm25_mean_ug_m3']:.1f} µg/m³")
-    c2.metric("Typical level (median)", f"{eligible.median():.1f} µg/m³")
-    c3.metric("Usable periods", f"{len(eligible):,}")
+    c2.metric("Usual level (median)", f"{eligible.median():.1f} µg/m³")
+    c3.metric("Periods with enough data", f"{len(eligible):,}")
 
     st.plotly_chart(history_chart(station), use_container_width=True)
-    st.subheader("What these readings tell us")
+    st.subheader("What stands out in these readings")
     st.write(history_interpretation(
         frequency, city, state, str(station["station_name"].iloc[0]),
         station, station["pm25_mean_ug_m3"],
@@ -664,29 +704,29 @@ def station_explorer() -> None:
         "Each point is the average for one day, week or month. A gap means that the "
         "period did not meet the data-coverage rule; it has not been filled."
     )
-    with st.expander("See the most recent recorded periods"):
+    with st.expander("See the latest readings"):
         recent = station.tail(15).copy()
         recent["period_start"] = recent["period_start"].dt.strftime("%d %b %Y")
         recent = recent[["period_start", "pm25_mean_ug_m3", "eligible"]].rename(columns={
-            "period_start": "Period starting",
+            "period_start": "Period beginning",
             "pm25_mean_ug_m3": "Average PM2.5 (µg/m³)",
-            "eligible": "Meets coverage rule",
+            "eligible": "Enough readings available",
         })
         st.dataframe(recent, use_container_width=True, hide_index=True)
 
 
 def forecast_explorer() -> None:
-    st.header("Forecast future PM2.5")
+    st.header("Estimate future PM2.5 levels")
     st.write(
         "Choose a station and how far ahead to forecast. AirPulse will fit the available "
         "models using historical data, then show their estimates for the coming periods."
     )
-    frequency = st.selectbox("Forecast time scale", list(PANELS), key="forecast_frequency")
+    frequency = st.selectbox("Forecast at this time scale", list(PANELS), key="forecast_frequency")
     frame = load_panel(frequency)
     city, state, station_id, station = choose_station(frame, "forecast")
     settings = PANELS[frequency]
     horizon = st.slider(
-        f"How many {settings['unit']} ahead?",
+        f"How far ahead? ({settings['unit']})",
         min_value=1,
         max_value=settings["maximum"],
         value=settings["default"],
@@ -695,19 +735,19 @@ def forecast_explorer() -> None:
     last_date = station["period_start"].max()
     usable = station["pm25_mean_ug_m3"].dropna()
     if usable.empty:
-        st.warning("This station does not have enough usable history to generate a forecast.")
+        st.warning("There isn't enough usable history at this station to make a forecast.")
         return
 
     st.caption(
         f"Station: **{station['station_name'].iloc[0]}** · "
-        f"latest period in the panel: **{last_date:%d %b %Y}**"
+        f"latest period in the data: **{last_date:%d %b %Y}**"
     )
     st.info(
         "The estimates use past PM2.5 readings only. The models do not currently use "
         "weather forecasts, traffic, emissions or upcoming events. Treat the results as "
         "research projections, not as live readings or health advice."
     )
-    with st.expander("Which models will be run?"):
+    with st.expander("A quick guide to the five methods"):
         for key, label in MODEL_NAMES.items():
             st.markdown(f"**{label}.** {MODEL_EXPLANATIONS[key]}")
         st.caption(
@@ -717,9 +757,9 @@ def forecast_explorer() -> None:
 
     stat = (DATA_DIR / settings["file"]).stat()
     signature = f"{stat.st_size}:{stat.st_mtime_ns}"
-    if st.button("Create forecast", type="primary", key="create_forecast"):
+    if st.button("Make the forecast", type="primary", key="create_forecast"):
         cached_forecast.clear()
-        with st.spinner("Fitting the models and calculating the forecast. The first run may take a few minutes."):
+        with st.spinner("We're fitting the models and working out the forecasts. The first run can take a few minutes."):
             try:
                 forecast, statuses = cached_forecast(
                     frequency, station_id, horizon, signature
@@ -730,23 +770,23 @@ def forecast_explorer() -> None:
                     "statuses": statuses,
                 }
             except Exception as exc:
-                st.error(f"The forecast could not be completed: {type(exc).__name__}: {exc}")
+                st.error(f"We couldn't finish the forecast: {type(exc).__name__}: {exc}")
                 return
 
     result = st.session_state.get("airpulse_forecast")
     expected_key = (frequency, station_id, horizon, signature)
     if not result or result.get("key") != expected_key:
-        st.caption("Your forecast will appear here after you select **Create forecast**.")
+        st.caption("Your forecast will appear here after you select **Make the forecast**.")
         return
 
     forecast = result["forecast"]
     statuses = result["statuses"]
     if forecast.empty:
-        st.warning("None of the models returned a complete forecast for this selection.")
+        st.warning("None of the methods could produce a complete forecast for these choices.")
         st.dataframe(statuses, use_container_width=True, hide_index=True)
         return
 
-    st.subheader("Forecast results")
+    st.subheader("What the models are predicting")
     explanation, forecast_summary = forecast_interpretation(
         forecast, frequency, city, state, str(station["station_name"].iloc[0]),
         horizon, float(usable.iloc[-1]),
@@ -758,9 +798,9 @@ def forecast_explorer() -> None:
     )
     fig.update_layout(
         margin={"l": 5, "r": 5, "t": 10, "b": 5},
-        xaxis_title="Future period",
+        xaxis_title="Date",
         yaxis_title="Forecast average PM2.5 (µg/m³)",
-        legend_title="Forecast method",
+        legend_title="Method",
         hovermode="x unified",
     )
     fig.update_yaxes(rangemode="tozero")
@@ -779,14 +819,14 @@ def forecast_explorer() -> None:
         mime="text/csv",
     )
 
-    st.subheader("Forecast averages by method")
+    st.subheader("How the methods compare over your chosen period")
     st.write(
         "This table summarises each method over the horizon you selected. The first and "
         "last columns help show whether a method's forecast moves up or down during that period."
     )
     st.dataframe(forecast_summary.round(2), use_container_width=True, hide_index=True)
 
-    with st.expander("Which methods ran successfully?"):
+    with st.expander("Method status"):
         st.dataframe(statuses, use_container_width=True, hide_index=True)
 
     st.caption(
@@ -805,7 +845,7 @@ def metric_label(metric: str) -> str:
 
 
 def model_comparison() -> None:
-    st.header("How well did the models perform?")
+    st.header("Which methods made the most accurate forecasts?")
     st.write(
         "Choose the time scale, evaluation period and location you want to examine. "
         "The explanation below will change to describe the models' results for those selections."
@@ -826,16 +866,16 @@ def model_comparison() -> None:
         return
 
     frequency = st.selectbox(
-        "Forecast time scale", list(PANELS), key="comparison_frequency"
+        "Forecast at this time scale", list(PANELS), key="comparison_frequency"
     )
     segment_choice = st.radio(
-        "Results to examine",
+        "Which results would you like to see?",
         ["Validation backtest", "Final test"],
         horizontal=True,
     )
     segment = "validation" if segment_choice == "Validation backtest" else "final_test"
     metric = st.selectbox(
-        "Measure of forecast error",
+        "How should we measure forecast errors?",
         ["mae", "rmse", "smape_pct"],
         format_func=metric_label,
     )
@@ -846,22 +886,22 @@ def model_comparison() -> None:
         & (station_metrics["segment"] == segment)
     ].copy()
     if selected_metrics.empty:
-        st.warning("There are no published scores for this forecasting task and evaluation period.")
+        st.warning("There aren't any published scores for these forecasting choices yet.")
         return
 
     scope = st.radio(
-        "Compare results for",
-        ["All included stations", "One city", "One monitoring station"],
+        "Which locations should we include?",
+        ["All stations in this time scale", "One city", "One station"],
         horizontal=True,
         key="comparison_scope",
     )
-    scope_label = "All included stations"
+    scope_label = "All stations in this time scale"
     if scope == "One city":
         city_options = sorted(selected_metrics["city"].dropna().unique().tolist())
         chosen_city = st.selectbox("City", city_options, key="comparison_city")
         selected_metrics = selected_metrics.loc[selected_metrics["city"] == chosen_city]
         scope_label = chosen_city
-    elif scope == "One monitoring station":
+    elif scope == "One station":
         station_choices = (
             selected_metrics[["station_id", "station_name", "city"]]
             .drop_duplicates()
@@ -887,7 +927,7 @@ def model_comparison() -> None:
         selected_metrics[column] = pd.to_numeric(selected_metrics[column], errors="coerce")
     selected_metrics = selected_metrics.dropna(subset=[metric])
     if selected_metrics.empty:
-        st.warning("No valid scores are available for these filters.")
+        st.warning("There are no valid scores for these choices.")
         return
 
     rows = []
@@ -907,7 +947,7 @@ def model_comparison() -> None:
         })
     view = pd.DataFrame(rows)
     if view.empty:
-        st.warning("No methods have a valid score for this selection.")
+        st.warning("None of the methods has a valid score for these choices.")
         return
 
     median_col = f"{metric}_median"
@@ -916,7 +956,7 @@ def model_comparison() -> None:
     view = view.sort_values(median_col, ascending=True).reset_index(drop=True)
     best_method = str(view.iloc[0]["Method"])
 
-    st.subheader("What the selected results show")
+    st.subheader("What these results tell us")
     st.write(comparison_interpretation(
         view, metric, frequency, segment_choice, scope_label,
         int(selected_metrics["station_id"].nunique()),
@@ -937,7 +977,7 @@ def model_comparison() -> None:
     chart.update_layout(
         height=370,
         margin={"l": 5, "r": 5, "t": 10, "b": 5},
-        xaxis_title="Forecast method",
+        xaxis_title="Method",
         yaxis_title=metric.upper(),
         showlegend=False,
     )
@@ -951,7 +991,7 @@ def model_comparison() -> None:
         q25_col: "25th percentile",
         q75_col: "75th percentile",
         "stations": "Stations included",
-        "station_fold_rows": "Station-and-round results",
+        "station_fold_rows": "Station and forecast-round results",
         "scored_target_points": "Scored target periods",
     })
     st.dataframe(display.round(2), use_container_width=True, hide_index=True)
@@ -960,7 +1000,7 @@ def model_comparison() -> None:
         "station-and-round results; the whiskers show the middle half of those results."
     )
 
-    with st.expander("What does this error measure mean?"):
+    with st.expander("What do these error measures mean?"):
         if metric == "mae":
             st.write(
                 "MAE is the average absolute difference between a forecast and the "
@@ -987,7 +1027,7 @@ def model_comparison() -> None:
             "Always compare methods within the same time scale."
         )
 
-    with st.expander("Compare recorded readings with predictions at a station"):
+    with st.expander("See how forecasts compared with readings at one station"):
         available_predictions = predictions.loc[
             (predictions["frequency"] == frequency_key)
             & (predictions["segment"] == segment)
@@ -996,7 +1036,7 @@ def model_comparison() -> None:
             available_predictions = available_predictions.loc[
                 available_predictions["city"] == scope_label
             ]
-        elif scope == "One monitoring station":
+        elif scope == "One station":
             available_predictions = available_predictions.loc[
                 available_predictions["station_id"].astype(str) == selected_station
             ]
@@ -1007,13 +1047,13 @@ def model_comparison() -> None:
             .sort_values(["city", "station_id"])
         )
         if station_choices.empty:
-            st.write("No station-level prediction traces are available for these filters.")
+            st.write("There aren't any station-level forecasts available for these choices.")
         else:
-            if scope == "One monitoring station":
+            if scope == "One station":
                 trace_station_id = selected_station
             else:
                 city_options = sorted(station_choices["city"].dropna().unique().tolist())
-                trace_city = st.selectbox("City to inspect", city_options, key="trace_city")
+                trace_city = st.selectbox("Choose a city", city_options, key="trace_city")
                 station_in_city = station_choices.loc[station_choices["city"] == trace_city]
                 ids = station_in_city["station_id"].astype(str).tolist()
                 trace_station_id = st.selectbox("Station", ids, key="trace_station")
@@ -1025,7 +1065,7 @@ def model_comparison() -> None:
                 trace["target_date"] = pd.to_datetime(trace["target_date"])
                 folds = sorted(trace["fold"].dropna().astype(int).unique().tolist())
                 fold = st.selectbox(
-                    "Forecast round",
+                    "Which forecast round?",
                     folds,
                     format_func=lambda value: (
                         "Final test period" if segment == "final_test"
@@ -1035,7 +1075,7 @@ def model_comparison() -> None:
                 )
                 trace = trace.loc[trace["fold"].astype(int) == fold]
                 chosen = st.multiselect(
-                    "Methods to show",
+                    "Which methods should we show?",
                     options=list(MODEL_NAMES),
                     default=list(MODEL_NAMES),
                     format_func=lambda value: MODEL_NAMES[value],
@@ -1084,14 +1124,14 @@ def model_comparison() -> None:
                     )
 
     if not fold_details.empty:
-        with st.expander("Technical details behind these scores"):
+        with st.expander("More detail on how these scores were calculated"):
             details = fold_details.loc[
                 (fold_details["frequency"] == frequency_key)
                 & (fold_details["segment"] == segment)
             ].copy()
             if scope == "One city":
                 details = details.loc[details["city"] == scope_label]
-            elif scope == "One monitoring station":
+            elif scope == "One station":
                 details = details.loc[
                     details["station_id"].astype(str) == selected_station
                 ]
@@ -1111,7 +1151,7 @@ def model_comparison() -> None:
                 st.dataframe(details[columns], use_container_width=True, hide_index=True)
 
 def methodology() -> None:
-    st.header("How the project works")
+    st.header("How we built and tested the forecasts")
     st.write(
         "This page explains where the data come from, what each model does and how "
         "we check whether its forecasts are genuinely useful."
@@ -1124,7 +1164,7 @@ def methodology() -> None:
         "measured in µg/m³. We treat daily, weekly and monthly averages as three separate tasks."
     )
 
-    st.subheader("2. Where do the data come from?")
+    st.subheader("2. Where do the readings come from?")
     st.write(
         "The observations originate from CPCB Continuous Ambient Air Quality Monitoring "
         "(CAAQMS) stations. AirPulse accesses them through the India Air Quality Database "
@@ -1143,7 +1183,7 @@ def methodology() -> None:
         "independently prove that a monitoring instrument is calibrated."
     )
 
-    st.subheader("3. Which forecasting methods are compared?")
+    st.subheader("3. Which methods are we comparing?")
     for key, label in MODEL_NAMES.items():
         st.markdown(f"**{label}**  \n{MODEL_EXPLANATIONS[key]}")
     st.write(
@@ -1153,7 +1193,7 @@ def methodology() -> None:
         "models learn from station histories pooled within the selected frequency."
     )
 
-    st.subheader("4. How do we check that the models are not just memorising the past?")
+    st.subheader("4. How do we check the models on data they haven't seen?")
     st.write(
         "We keep the order of time intact. We do not randomly shuffle dates into "
         "training and test sets."
@@ -1161,13 +1201,13 @@ def methodology() -> None:
     steps = st.columns(3)
     with steps[0]:
         st.metric("First 65%", "Training")
-        st.caption("The models learn from this initial part of the history.")
+        st.caption("The models use this first part of the timeline to learn patterns.")
     with steps[1]:
         st.metric("Next 20%", "Validation")
-        st.caption("This section is divided into five consecutive forecast rounds.")
+        st.caption("We split this next section into five forecast rounds.")
     with steps[2]:
         st.metric("Final 15%", "Final test")
-        st.caption("Kept separate until model choices are fixed.")
+        st.caption("We keep this final part untouched until we've finished comparing the models.")
     st.write(
         "For each validation round, the model is trained using only dates available "
         "before that round begins. The training history grows as time moves forward. "
@@ -1180,7 +1220,7 @@ def methodology() -> None:
         "This reflects how a multi-period forecast would be used in practice."
     )
 
-    st.subheader("5. How do we compare forecast accuracy?")
+    st.subheader("5. How do we decide which forecasts are more accurate?")
     st.markdown(
         """
         - **MAE:** the average distance between a forecast and the recorded value.
@@ -1204,7 +1244,7 @@ def methodology() -> None:
         "The correct comparison is between models doing the same forecasting task."
     )
 
-    st.subheader("6. What should we keep in mind?")
+    st.subheader("6. What should we bear in mind?")
     st.write(
         "The models use past PM2.5 readings, station identity and calendar timing. "
         "They do not currently use weather, traffic, emissions, policy changes or "
@@ -1230,7 +1270,7 @@ def methodology() -> None:
             """
         )
 
-    with st.expander("Read the full technical protocol"):
+    with st.expander("For the full technical detail"):
         st.markdown(
             "[Model validation protocol](https://github.com/nikhilrajesh24/AirPulseIndia/blob/main/MODEL_VALIDATION_PROTOCOL.md) · "
             "[Data sources and processing](https://github.com/nikhilrajesh24/AirPulseIndia/blob/main/DATA_SOURCES.md)"
@@ -1240,8 +1280,8 @@ def methodology() -> None:
 def main() -> None:
     page_header()
     page = st.radio(
-        "Go to",
-        ["Overview", "Explore a station", "Forecast future PM2.5", "Compare models", "How the project works"],
+        "Explore",
+        ["Overview", "Explore a station", "Estimate future PM2.5 levels", "Compare models", "How we built and tested the forecasts"],
         horizontal=True,
         label_visibility="collapsed",
     )
@@ -1251,7 +1291,7 @@ def main() -> None:
         overview()
     elif page == "Explore a station":
         station_explorer()
-    elif page == "Forecast future PM2.5":
+    elif page == "Estimate future PM2.5 levels":
         forecast_explorer()
     elif page == "Compare models":
         model_comparison()
@@ -1261,7 +1301,7 @@ def main() -> None:
     st.markdown("---")
     st.caption(
         "AirPulse India · CPCB CAAQM PM2.5 data via XKDR Forum · "
-        "For academic research and demonstration only."
+        "Built for academic research and demonstration."
     )
 
 
