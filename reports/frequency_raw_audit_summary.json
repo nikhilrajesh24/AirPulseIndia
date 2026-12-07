@@ -1,0 +1,52 @@
+{
+  "source": "India Air Quality Database, XKDR Forum",
+  "network": "CPCB CAAQM",
+  "parameter": "PM2.5",
+  "audit_end": "2026-10-31",
+  "candidate_stations_unique": 54,
+  "candidate_station_frequency_pairs": 80,
+  "raw_api_requests": 15,
+  "raw_api_rows": 2231825,
+  "truncated_responses": 0,
+  "frequency_panels": {
+    "daily": {
+      "candidate_stations": 32,
+      "raw_validated_stations": 32,
+      "cities": 32,
+      "states": 15,
+      "rows_in_model_panel": 33120,
+      "eligible_target_periods": 31886,
+      "panel_path": "data/frequency_daily_model_panel.csv"
+    },
+    "weekly": {
+      "candidate_stations": 25,
+      "raw_validated_stations": 25,
+      "cities": 25,
+      "states": 12,
+      "rows_in_model_panel": 6275,
+      "eligible_target_periods": 6099,
+      "panel_path": "data/frequency_weekly_model_panel.csv"
+    },
+    "monthly": {
+      "candidate_stations": 23,
+      "raw_validated_stations": 23,
+      "cities": 23,
+      "states": 11,
+      "rows_in_model_panel": 1886,
+      "eligible_target_periods": 1854,
+      "panel_path": "data/frequency_monthly_model_panel.csv"
+    }
+  },
+  "value_handling": "Negative, non-numeric and non-finite values fail raw integrity. Zero readings are retained. Values above 500 and 1000 \u00b5g/m3 are flagged for inspection, never auto-deleted.",
+  "limitations": [
+    "Raw timestamp checks validate data structure and continuity, not instrument calibration.",
+    "A station may pass one frequency and fail another; eligibility is frequency-specific.",
+    "No missing target period is imputed in the published model panels."
+  ],
+  "attribution": {
+    "citation": "Patnaik, A. (2026). India Air Quality Database. XKDR Forum. https://doi.org/10.5281/zenodo.24869180",
+    "underlying_network": "Central Pollution Control Board (CPCB), Continuous Ambient Air Quality Monitoring (CAAQM)",
+    "license": "CC BY 4.0",
+    "api_key": "Private AQI_API_KEY secret; not included in reports or repository files."
+  }
+}
