@@ -12,7 +12,7 @@ def test_streamlit_pages_load_and_use_the_selected_filters():
 
     assert not app.exception, "\n".join(str(item.value) for item in app.exception)
     assert any("AirPulse India" in str(item.value) for item in app.title)
-    assert any("A quick look at AirPulse India" in str(item.value) for item in app.header)
+    assert any("Welcome to AirPulse India" in str(item.value) for item in app.header)
     assert any("Where the readings come from" in str(item.value) for item in app.header)
 
     # Open every page without starting a fresh model fit.
