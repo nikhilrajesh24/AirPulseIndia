@@ -21,7 +21,7 @@ jobs:
     env:
       AQI_API_KEY: ${{ secrets.AQI_API_KEY }}
       AUDIT_START: "2022-01-01"
-      AUDIT_END: "2025-09-30"
+      AUDIT_END: "2026-11-08"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
