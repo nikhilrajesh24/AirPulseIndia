@@ -72,11 +72,15 @@ def fetch_station_inventory(session: requests.Session) -> pd.DataFrame:
         inventory[target] = source[found] if found else None
 
     if inventory["source"].notna().any():
-        source_names = inventory["source"].fillna("").astype(str).str.lower()
-        inventory = inventory[
-            source_names.isin({"cpcb_caaqm", "cpcb", "caaqm"})
-        ].copy()
+        source_names = (
+            inventory["source"].fillna("").astype(str).str.lower()
+            .str.replace(r"[^a-z]", "", regex=True)
+        )
+        cpcb_mask = source_names.str.contains("cpcb|caaqm", regex=True)
+        if cpcb_mask.any():
+            inventory = inventory[cpcb_mask].copy()
 
+    inventory["station_id"] = inventory["station_id"].astype(str).str.strip()
     inventory = inventory.drop_duplicates("station_id").reset_index(drop=True)
     if inventory.empty:
         raise ValueError("No CPCB stations were found in the source inventory")
@@ -172,14 +176,28 @@ def calculate_station_coverage(
     monthly_frame["station_id"] = monthly_frame["station_id"].astype(str)
 
     if "parameters" in station_frame.columns and station_frame["parameters"].notna().any():
-        station_frame = station_frame[
-            station_frame["parameters"].apply(_contains_pm25)
-        ]
+        pm25_mask = station_frame["parameters"].apply(_contains_pm25)
+        # The PM2.5 measurement query is authoritative. Some inventory exports
+        # serialize the parameter list differently; only apply the metadata
+        # pre-filter when it successfully identifies at least one PM2.5 station.
+        if pm25_mask.any():
+            station_frame = station_frame[pm25_mask].copy()
 
-    observed_ids = set(monthly_frame["station_id"])
+    observed_ids = set(monthly_frame["station_id"].astype(str).str.strip())
+    station_ids_before_join = len(station_frame)
+    station_frame["station_id"] = station_frame["station_id"].astype(str).str.strip()
     station_frame = station_frame[
         station_frame["station_id"].isin(observed_ids)
     ].drop_duplicates("station_id")
+
+    if station_frame.empty:
+        print("Station-inventory diagnostic:")
+        print("Inventory rows after CPCB filter:", station_ids_before_join)
+        print("Inventory source labels:", stations.get("source", pd.Series(dtype=str)).dropna().astype(str).unique()[:20].tolist())
+        print("Inventory station IDs:", stations["station_id"].astype(str).head(10).tolist())
+        print("Measurement station IDs:", monthly_frame["station_id"].astype(str).head(10).tolist())
+        print("Inventory parameter examples:", stations.get("parameters", pd.Series(dtype=object)).head(5).tolist())
+        raise ValueError("No station IDs from the measurement response matched the CPCB station inventory")
 
     periods = pd.period_range(start=start.isoformat()[:7], end=end.isoformat()[:7], freq="M")
     expected_hours = {
