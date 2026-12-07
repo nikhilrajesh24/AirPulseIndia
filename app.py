@@ -1185,8 +1185,7 @@ def methodology() -> None:
 
     st.subheader("3. Which methods are we comparing?")
     for key, label in MODEL_NAMES.items():
-        st.markdown(f"**{label}**  
-{MODEL_EXPLANATIONS[key]}")
+        st.markdown(f"**{label}**  \n{MODEL_EXPLANATIONS[key]}")
     st.write(
         "We compare three statistical approaches (two simple reference methods and "
         "SARIMAX), one machine-learning method and one deep-learning method. SARIMAX "
