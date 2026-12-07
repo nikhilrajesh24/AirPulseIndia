@@ -37,6 +37,8 @@ Useful source links:
 
 ### How much data is included?
 
+The table below describes the fixed station groups used for the reproducible model benchmark. The station-history and forecasting pages use separate live panels that can extend beyond these dates as XKDR publishes more observations; those updates do not change the benchmark sample or its test results.
+
 | Forecast time scale | Stations | Cities | States / UTs | Usable averages | Data period |
 |---|---:|---:|---:|---:|---|
 | Daily | 32 | 32 | 15 | 31,886 | Jan 2024 – Oct 2026 |
