@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f reports/hourly_*.csv reports/hourly_*.json reports/hourly_*.md data/daily_pm25_panel.csv
+          git add -f reports/hourly_*.csv reports/hourly_*.json reports/hourly_*.md reports/app_ready_stations.csv data/daily_pm25_panel.csv data/daily_pm25_app_panel.csv
           if ! git diff --cached --quiet; then
             git commit -m "Publish raw hourly PM2.5 validation"
             git pull --rebase origin main
