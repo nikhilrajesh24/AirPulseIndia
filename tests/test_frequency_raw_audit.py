@@ -101,8 +101,8 @@ def test_weekly_panel_requires_five_eligible_days():
 def test_monthly_panel_requires_80_percent_of_expected_hourly_counts():
     station = {"station_id": "x", "station_name": "X", "city": "Delhi", "state": "Delhi"}
     raw = _raw_hourly("2024-01-01", 31)
-    raw = raw[(raw["collected_at"].dt.day > 6) & (raw["collected_at"].dt.day < 31)]
+    raw = raw[raw["collected_at"].dt.day > 6]
     panel = build_frequency_panel(station, raw, "monthly", date(2024, 1, 1), date(2024, 1, 31))
     assert len(panel) == 1
-    assert panel.iloc[0]["hourly_observations"] == 24 * 24
+    assert panel.iloc[0]["hourly_observations"] == 24 * 25
     assert panel.iloc[0]["eligible"]
