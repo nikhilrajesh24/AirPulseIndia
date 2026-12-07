@@ -28,6 +28,16 @@ This is called an *expanding-window test*: the model gets more past information 
 
 **A simple illustration (not the project's actual dates):** imagine a dataset with 1,000 daily periods. The first 650 periods are used for initial training. The next 200 are split into five blocks of about 40 days each. The final 150 periods are kept for the last test.
 
+The real panels have different lengths, so the blocks are different sizes at each time scale:
+
+| Forecast type | One validation round | Final test block |
+|---|---:|---:|
+| Daily | About 41 days | About 155 days |
+| Weekly | About 10 weeks | About 38 weeks |
+| Monthly | About 3 months | About 12 months |
+
+These are rounded estimates. The exact start and end dates are saved in the benchmark report.
+
 ### What happens in the final test?
 
 Once the validation rounds are complete, we train each model again using all readings available before the final 15% begins. We then forecast that entire last block.
@@ -139,6 +149,8 @@ The benchmark writes its results to the reports folder:
 | forecast_benchmark_summary.json | Benchmark settings, station coverage, model descriptions and run summary. |
 
 The exact date boundaries and the number of usable target periods are recorded in forecast_backtest_folds.csv. This lets you check what history each round used and what dates were actually scored.
+
+The benchmark also records model fit and forecast times. For gradient boosting and LSTM, training happens once per frequency and round across all stations. That same training time is repeated in the station-level report for reference, so do not add those repeated values together as though the global model were trained separately for every station.
 
 ## 8. What this test can — and cannot — tell us
 
