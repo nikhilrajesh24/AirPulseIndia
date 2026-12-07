@@ -493,6 +493,24 @@ def write_outputs(
     detail_frame = pd.DataFrame(detail_rows)
     daily_panel_frame = pd.DataFrame(daily_panel)
     daily_panel_frame.to_csv(ROOT / "data" / "daily_pm25_panel.csv", index=False)
+
+    # This is the stable, no-upload data source the Streamlit app can read.
+    # It includes only stations that passed the daily-series quality rules;
+    # under-covered individual days remain present with a blank target value.
+    app_ready_stations = summary_frame[
+        summary_frame["daily_validation_status"] == "PASS"
+    ].copy()
+    app_ready_ids = set(app_ready_stations["station_id"])
+    app_panel_frame = daily_panel_frame[
+        daily_panel_frame["station_id"].isin(app_ready_ids)
+    ].sort_values(["city", "station_id", "date"]).reset_index(drop=True)
+    app_panel_frame.to_csv(ROOT / "data" / "daily_pm25_app_panel.csv", index=False)
+    app_ready_stations[[
+        "station_id", "station_name", "city", "state", "hourly_coverage_pct",
+        "daily_series_coverage_pct", "daily_minimum_annual_coverage_pct",
+        "daily_max_consecutive_missing_days",
+    ]].to_csv(REPORTS_DIR / "app_ready_stations.csv", index=False)
+
     summary_frame.to_csv(REPORTS_DIR / "hourly_station_validation.csv", index=False)
     detail_frame.to_csv(REPORTS_DIR / "hourly_coverage_detail.csv", index=False)
     pd.DataFrame(request_log).to_csv(REPORTS_DIR / "hourly_api_request_log.csv", index=False)
@@ -541,6 +559,11 @@ def write_outputs(
         "daily_panel_path": "data/daily_pm25_panel.csv",
         "daily_panel_rows": int(len(daily_panel_frame)),
         "daily_panel_eligible_rows": int(daily_panel_frame["eligible_for_forecasting"].sum()),
+        "streamlit_panel_path": "data/daily_pm25_app_panel.csv",
+        "streamlit_panel_rows": int(len(app_panel_frame)),
+        "streamlit_ready_stations": int(app_ready_stations["station_id"].nunique()),
+        "streamlit_ready_cities": sorted(app_ready_stations["city"].unique().tolist()),
+        "streamlit_ready_states": sorted(app_ready_stations["state"].unique().tolist()),
         "caveat": (
             "The API reports raw source readings without calibration, gap filling or outlier removal. "
             "This validation checks timestamp structure, duplicates, missingness and suspicious values; "
@@ -558,7 +581,10 @@ def write_outputs(
 **Hourly API requests:** {len(request_log)}  
 **Hourly validation results:** {json.dumps(summary['validation_statuses'], sort_keys=True)}  
 **Daily-series validation results:** {json.dumps(summary['daily_validation_statuses'], sort_keys=True)}  
-**Daily means:** eligible only when at least 18 of 24 hourly readings are present.
+**Daily means:** eligible only when at least 18 of 24 hourly readings are present.  
+**Streamlit-ready panel:** {len(app_ready_ids)} stations, {app_ready_stations['city'].nunique()} cities, {app_ready_stations['state'].nunique()} states/UTs.
+
+The app-ready panel is `data/daily_pm25_app_panel.csv`. It contains only stations passing the daily-series rules, with ineligible individual days retained as blank values.
 
 ## Station results
 
