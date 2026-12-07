@@ -20,9 +20,21 @@ DATA_DIR = ROOT / "data"
 REPORTS_DIR = ROOT / "reports"
 
 PANELS = {
-    "Daily": {"file": "frequency_daily_model_panel.csv", "key": "daily", "unit": "days", "default": 14, "maximum": 60},
-    "Weekly": {"file": "frequency_weekly_model_panel.csv", "key": "weekly", "unit": "weeks", "default": 8, "maximum": 26},
-    "Monthly": {"file": "frequency_monthly_model_panel.csv", "key": "monthly", "unit": "months", "default": 6, "maximum": 18},
+    "Daily": {
+        "file": "frequency_daily_live_panel.csv",
+        "benchmark_file": "frequency_daily_model_panel.csv",
+        "key": "daily", "unit": "days", "default": 14, "maximum": 60,
+    },
+    "Weekly": {
+        "file": "frequency_weekly_live_panel.csv",
+        "benchmark_file": "frequency_weekly_model_panel.csv",
+        "key": "weekly", "unit": "weeks", "default": 8, "maximum": 26,
+    },
+    "Monthly": {
+        "file": "frequency_monthly_live_panel.csv",
+        "benchmark_file": "frequency_monthly_model_panel.csv",
+        "key": "monthly", "unit": "months", "default": 6, "maximum": 18,
+    },
 }
 
 MODEL_NAMES = {
@@ -63,11 +75,18 @@ st.markdown(
 )
 
 
-@st.cache_data(show_spinner=False)
+def resolve_panel_path(frequency: str) -> Path:
+    settings = PANELS[frequency]
+    live_path = DATA_DIR / settings["file"]
+    if live_path.exists():
+        return live_path
+    # Keep the last validated data available until the first successful live refresh.
+    return DATA_DIR / settings["benchmark_file"]
+
+
+@st.cache_data(ttl=300, show_spinner=False)
 def load_panel(frequency: str) -> pd.DataFrame:
-    path = DATA_DIR / PANELS[frequency]["file"]
-    if not path.exists():
-        raise FileNotFoundError(f"Data file not found: {path.name}")
+    path = resolve_panel_path(frequency)
     frame = pd.read_csv(path, parse_dates=["period_start", "period_end"])
     required = {
         "station_id", "station_name", "city", "state",
@@ -467,7 +486,9 @@ def build_forecast(
 
     frequency_key = PANELS[frequency]["key"]
     spec = FREQUENCIES[frequency_key]
-    stations, dates = load_frequency_panel(frequency_key)
+    stations, dates = load_frequency_panel(
+        frequency_key, file_path=resolve_panel_path(frequency)
+    )
     lookup = {station["station_id"]: i for i, station in enumerate(stations)}
     if station_id not in lookup:
         raise ValueError("The selected station is not in this frequency panel.")
@@ -627,6 +648,31 @@ def overview() -> None:
     )
     source_links()
 
+    live_status_path = REPORTS_DIR / "live_data_refresh.json"
+    if live_status_path.exists():
+        try:
+            live_status = json.loads(live_status_path.read_text(encoding="utf-8"))
+            refreshed_at = live_status.get("refreshed_at_ist", "not recorded")
+            source_latest = live_status.get("latest_source_observation_ist")
+            latest_text = (
+                f" Latest source observation: **{source_latest} IST**."
+                if source_latest else ""
+            )
+            st.caption(
+                f"**Live data:** latest successful refresh **{refreshed_at}**. "
+                f"Scheduled checks run every 6 hours.{latest_text} "
+                "If XKDR has no new readings, the previous data stays available."
+            )
+        except (OSError, json.JSONDecodeError):
+            st.caption(
+                "Live refresh status is temporarily unavailable. The last saved data remains available."
+            )
+    else:
+        st.caption(
+            "Live refresh is being set up. The app continues to use the last validated data "
+            "until the first successful update."
+        )
+
     panels = {name: load_panel(name) for name in PANELS}
     stats = {name: panel_stats(frame) for name, frame in panels.items()}
     st.subheader("How much data is available?")
@@ -754,7 +800,7 @@ def forecast_explorer() -> None:
             "this time-scale group. SARIMAX uses this station's history on its own."
         )
 
-    stat = (DATA_DIR / settings["file"]).stat()
+    stat = resolve_panel_path(frequency).stat()
     signature = f"{stat.st_size}:{stat.st_mtime_ns}"
     if st.button("Make the forecast", type="primary", key="create_forecast"):
         cached_forecast.clear()
