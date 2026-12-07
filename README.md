@@ -75,3 +75,16 @@ The source publishes readings as received and does not perform gap filling, outl
 ## Project scope after the audit
 
 Proceed only if the data support a geographically broad and sufficiently complete panel. The intended forecasting comparison is a small, explainable set of statistical, machine-learning and deep-learning approaches on one target: PM2.5. All models will use chronological rolling-origin evaluation, with transformations fitted only on each training window.
+
+
+## Streamlit-ready daily panel
+
+The raw hourly audit is strict by design. The app should initially use the daily PM2.5 panel, not raw hourly rows.
+
+- `data/daily_pm25_app_panel.csv` — curated daily panel containing only stations that pass the daily completeness checks. It retains blank days rather than imputing them.
+- `reports/app_ready_stations.csv` — exact station shortlist and quality metrics.
+- `data/daily_pm25_panel.csv` — full 16-station diagnostic panel, including stations marked for review.
+
+Daily means are calculated only when at least 18 of 24 hourly readings are valid. The daily station screen requires at least 90% eligible days in each year and no run of more than 7 ineligible days, with no duplicate timestamps, off-hour timestamps, invalid or negative values. The app-ready list currently contains six stations across Delhi, West Bengal, Bihar, Telangana and Uttar Pradesh (five cities).
+
+For Streamlit Community Cloud, the app can read the curated CSV from the repository's raw GitHub URL. The app does not need the XKDR API key to read this committed panel. The API key remains a GitHub Actions secret used by the data-validation workflow only.
