@@ -641,7 +641,7 @@ def overview() -> None:
         with column:
             st.metric(f"{frequency} stations", f"{info['stations']}")
             st.caption(f"{info['cities']} cities · {info['states']} states/UTs")
-            st.caption(f"{info['eligible']:,} usable {frequency.lower()} averages")
+            st.caption(f"{info['eligible']:,} {frequency.lower()} averages that passed the data checks")
 
     summary = pd.DataFrame([
         {
@@ -649,7 +649,7 @@ def overview() -> None:
             "Stations": info["stations"],
             "Cities": info["cities"],
             "States / UTs": info["states"],
-            "Usable averages": f"{info['eligible']:,}",
+            "Averages that passed checks": f"{info['eligible']:,}",
             "Data period": f"{info['start']:%b %Y} to {info['end']:%b %Y}",
         }
         for frequency, info in stats.items()
@@ -1010,7 +1010,7 @@ def model_comparison() -> None:
         elif metric == "rmse":
             st.write(
                 "RMSE is measured in µg/m³ like MAE, but larger errors affect it more. "
-                "It is useful when large forecast misses are particularly important."
+                "This is useful when you want large misses to count more heavily."
             )
         else:
             st.write(
@@ -1117,7 +1117,7 @@ def model_comparison() -> None:
                     trace_scores = pd.DataFrame(trace_mae).sort_values("MAE for this round")
                     lead = trace_scores.iloc[0]
                     st.write(
-                        f"For this selected station and forecast round, "
+                        f"At this station in this forecast round, "
                         f"**{lead['Method']}** has the lowest MAE among the methods shown "
                         f"({lead['MAE for this round']:.2f} µg/m³). This is a single "
                         f"station-round result, not the national ranking."
