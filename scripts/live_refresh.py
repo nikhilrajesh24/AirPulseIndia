@@ -279,13 +279,38 @@ def merge_recent_rows(
         old["station_id"].astype(str).isin(rejected_stations)
         & old["period_start"].between(start_ts, end_ts)
     ]
+
+    # A partial new day/week/month must not blank out a previously complete period.
+    old_eligible = old.set_index(["station_id", "period_start"])["eligible"].to_dict()
+    preserve_keys = {
+        (str(sid), period)
+        for sid, period, is_eligible in zip(
+            new["station_id"].astype(str),
+            new["period_start"],
+            new["eligible"].astype(bool),
+        )
+        if not is_eligible and bool(old_eligible.get((str(sid), period), False))
+    }
+    preserved_complete_overlap = old[
+        [
+            (str(sid), period) in preserve_keys
+            for sid, period in zip(old["station_id"], old["period_start"])
+        ]
+    ]
+
     rejected_new_dates = new[
         new["station_id"].astype(str).isin(rejected_stations)
         & (new["period_start"] > old["period_start"].max())
     ]
-    accepted_new = new[~new["station_id"].astype(str).isin(rejected_stations)]
+    accepted_new = new[
+        ~new["station_id"].astype(str).isin(rejected_stations)
+        & [
+            (str(sid), period) not in preserve_keys
+            for sid, period in zip(new["station_id"], new["period_start"])
+        ]
+    ]
     merged = pd.concat(
-        [outside, rejected_overlap, accepted_new, rejected_new_dates],
+        [outside, rejected_overlap, preserved_complete_overlap, accepted_new, rejected_new_dates],
         ignore_index=True,
     )
     merged["station_id"] = merged["station_id"].astype(str)
