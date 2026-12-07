@@ -49,6 +49,16 @@ Before a reading is used, the project checks its date and time, value, station a
 
 These checks help us catch incomplete or inconsistent records. They do not independently confirm that a monitoring instrument has been calibrated.
 
+## Live data updates
+
+The station-history and forecasting pages use a separate set of live panels. A scheduled GitHub Actions job checks XKDR every six hours and fetches only a recent overlap for the stations already included in the project. That overlap catches late-arriving readings and small source corrections without downloading the full history on every run.
+
+New raw hourly readings pass timestamp, value, station, pollutant and unit checks before the daily, weekly and monthly panels are rebuilt. Daily readings are refreshed through the latest observation date available from XKDR. Weekly values are added only for completed Monday-to-Sunday weeks, and monthly values only for completed calendar months. If the source has not published anything new, the job finishes without changing the saved panels. If the API is temporarily unavailable, the last successful data remains in place.
+
+The live panels are kept separate from the frozen model-benchmark panels. New observations can feed the station explorer and forecasts without moving the historical training, validation and final-test cut-offs or changing model-comparison results each time data arrives.
+
+The refresh runs every six hours (the schedule is defined in UTC) and can also be started manually from the repository's Actions tab. It uses the `AQI_API_KEY` GitHub Actions secret; the key is never stored in the app or data files.
+
 ## The five methods
 
 | Method | In everyday terms |
