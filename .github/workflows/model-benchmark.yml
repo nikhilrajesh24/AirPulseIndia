@@ -34,7 +34,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install project and modelling dependencies
-        run: pip install -r requirements.txt -r requirements-models.txt
+        run: pip install -r requirements-audit.txt -r requirements-models.txt
       - name: Run unit tests
         run: python -m pytest -q
       - name: Run chronological statistical, ML and DL benchmark
