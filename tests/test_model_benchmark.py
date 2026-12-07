@@ -39,7 +39,7 @@ def test_feature_arrays_use_past_observations_and_station_context():
     assert sequence.shape == (3, 2)
     assert np.allclose(sequence[:, 0], [0.0, 1.0, 0.5])
     assert np.allclose(sequence[:, 1], [4/3, 1.0, 1/3])
-    assert features.shape == 3 * 2 + 2 + 2
+    assert features.shape == (3 * 2 + 2 + 2,)
 
 
 def test_metric_bundle_reports_expected_errors():
