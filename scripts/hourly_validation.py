@@ -108,24 +108,86 @@ def fetch_all_readings(
     start: date,
     end: date,
 ) -> tuple[dict[str, pd.DataFrame], list[dict[str, Any]]]:
-    readings: dict[str, pd.DataFrame] = {}
+    """Fetch all selected stations in one raw query per year.
+
+    The API supports repeatable station= parameters. Batching cuts the number
+    of requests from station_count × year_count to year_count while preserving
+    raw hourly observations and per-station validation.
+    """
+    station_ids = [station["station_id"] for station in stations]
+    pieces_by_station: dict[str, list[pd.DataFrame]] = {
+        station_id: [] for station_id in station_ids
+    }
     request_log: list[dict[str, Any]] = []
-    for station in stations:
-        pieces: list[pd.DataFrame] = []
-        for year in range(start.year, end.year + 1):
-            year_start = max(start, date(year, 1, 1))
-            year_end = min(end, date(year, 12, 31))
-            frame, request_info = fetch_station_year(
-                session, station, year_start, year_end
+
+    for year in range(start.year, end.year + 1):
+        year_start = max(start, date(year, 1, 1))
+        year_end = min(end, date(year, 12, 31))
+        params = [( "station", station_id) for station_id in station_ids]
+        params.extend([
+            ("source", "cpcb_caaqm"),
+            ("parameter", "PM2.5"),
+            ("start", year_start.isoformat()),
+            ("end", year_end.isoformat()),
+            ("agg", "raw"),
+            ("format", "csv"),
+        ])
+        response = session.get(
+            f"{API_BASE}/v1/measurements",
+            params=params,
+            timeout=TIMEOUT_SECONDS,
+        )
+        response.raise_for_status()
+        truncated = response.headers.get("X-Truncated", "false").lower() == "true"
+        if truncated:
+            raise RuntimeError(
+                f"{year}: API returned a truncated multi-station response. "
+                "Split the station panel into smaller batches."
             )
-            pieces.append(frame)
-            request_log.append(request_info)
-        readings[station["station_id"]] = (
+        if not response.text.strip():
+            frame = pd.DataFrame(columns=[
+                "station_id", "parameter_name", "unit", "collected_at", "value"
+            ])
+        else:
+            frame = pd.read_csv(io.StringIO(response.text))
+        required = {"station_id", "parameter_name", "unit", "collected_at", "value"}
+        missing = required.difference(frame.columns)
+        if missing:
+            raise ValueError(
+                f"{year}: missing raw fields {sorted(missing)}; "
+                f"received {list(frame.columns)}"
+            )
+        frame["station_id"] = frame["station_id"].astype(str)
+        unexpected_ids = sorted(set(frame["station_id"]) - set(station_ids))
+        if unexpected_ids:
+            raise ValueError(f"{year}: API returned unrequested station IDs: {unexpected_ids}")
+        for station_id, group in frame.groupby("station_id", sort=False):
+            pieces_by_station[str(station_id)].append(group.reset_index(drop=True))
+        request_info = {
+            "year": year,
+            "stations_requested": len(station_ids),
+            "stations_returned": int(frame["station_id"].nunique()),
+            "http_status": response.status_code,
+            "row_count_header": response.headers.get("X-Row-Count"),
+            "parsed_rows": int(len(frame)),
+            "truncated": truncated,
+        }
+        request_log.append(request_info)
+        print(
+            f"Fetched {year}: {len(frame):,} raw rows across "
+            f"{frame['station_id'].nunique()} of {len(station_ids)} stations",
+            flush=True,
+        )
+
+    readings: dict[str, pd.DataFrame] = {}
+    for station_id, pieces in pieces_by_station.items():
+        readings[station_id] = (
             pd.concat(pieces, ignore_index=True)
-            if pieces else pd.DataFrame()
+            if pieces else pd.DataFrame(columns=[
+                "station_id", "parameter_name", "unit", "collected_at", "value"
+            ])
         )
     return readings, request_log
-
 
 def _expected_index(start: date, end: date) -> pd.DatetimeIndex:
     start_ts = pd.Timestamp(start)
