@@ -12,15 +12,15 @@ def test_streamlit_pages_load_and_use_the_selected_filters():
 
     assert not app.exception, "\n".join(str(item.value) for item in app.exception)
     assert any("AirPulse India" in str(item.value) for item in app.title)
-    assert any("What this project does" in str(item.value) for item in app.header)
-    assert any("The data used in this project" in str(item.value) for item in app.header)
+    assert any("A quick look at AirPulse India" in str(item.value) for item in app.header)
+    assert any("Where the readings come from" in str(item.value) for item in app.header)
 
-    # Exercise every page without triggering a new model fit.
+    # Open every page without starting a fresh model fit.
     for page_name in [
-        "Explore a station",
-        "Forecast future PM2.5",
-        "Compare models",
-        "How the project works",
+        "Look at a station's past readings",
+        "Estimate future PM2.5 levels",
+        "Which methods made the most accurate forecasts?",
+        "How we built and tested the forecasts",
         "Overview",
     ]:
         app.radio[0].set_value(page_name).run()
