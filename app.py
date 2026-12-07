@@ -1214,8 +1214,8 @@ def methodology() -> None:
     with steps[2]:
         st.metric("Last 15%", "Final check")
         st.caption(
-            "We make one last forecast on this later period. We do not use it to "
-            "change the model settings or choose a winner."
+            "We score the models on this later period and report the results "
+            "separately. We do not use these scores to retune the models."
         )
 
     st.write(
@@ -1232,8 +1232,8 @@ def methodology() -> None:
     )
     st.write(
         "After validation, we train the models again using all readings from before "
-        "the final 15% and forecast that last block. We keep this period separate "
-        "so its results can act as a final check, not as a way to adjust the models."
+        "the final 15% and forecast that last block. We report these results separately "
+        "as a final check; they do not feed back into the models or their settings."
     )
 
     with st.expander("How do we make sure the comparison is fair?"):
