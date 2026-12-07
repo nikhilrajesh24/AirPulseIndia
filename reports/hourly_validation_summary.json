@@ -1,0 +1,40 @@
+{
+  "source": "XKDR India Air Quality Database",
+  "network": "cpcb_caaqm",
+  "parameter": "PM2.5",
+  "audit_start": "2022-01-01",
+  "audit_end": "2025-09-30",
+  "station_count": 16,
+  "cities": [
+    "Bengaluru",
+    "Chandigarh",
+    "Chennai",
+    "Delhi",
+    "Hyderabad",
+    "Kolkata",
+    "Patna",
+    "Varanasi"
+  ],
+  "states": [
+    "Bihar",
+    "Chandigarh",
+    "Delhi",
+    "Karnataka",
+    "Tamil Nadu",
+    "Telangana",
+    "Uttar Pradesh",
+    "West Bengal"
+  ],
+  "validation_statuses": {
+    "REVIEW": 15,
+    "PASS": 1
+  },
+  "stations_meeting_yearly_coverage_rule": 13,
+  "stations_with_zero_duplicate_rows": 16,
+  "stations_with_no_off_hour_timestamps": 16,
+  "stations_with_no_negative_values": 16,
+  "max_consecutive_missing_hours_over_all_stations": 814,
+  "api_requests": 64,
+  "api_truncated_responses": 0,
+  "caveat": "The API reports raw source readings without calibration, gap filling or outlier removal. This validation checks timestamp structure, duplicates, missingness and suspicious values; it cannot independently establish sensor calibration or measurement accuracy."
+}
