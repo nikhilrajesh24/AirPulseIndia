@@ -202,6 +202,8 @@ def build_forecast(
         values = np.asarray(values, dtype=float).reshape(-1)
         if len(values) != horizon or not np.isfinite(values).all():
             raise ValueError(f"{name} did not return {horizon} finite forecasts.")
+        # PM2.5 concentration cannot be negative; constrain only forward outputs.
+        values = np.maximum(values, 0.0)
         for target_date, prediction in zip(future_dates, values):
             output_rows.append({
                 "target_date": target_date,
