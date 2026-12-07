@@ -371,18 +371,15 @@ def comparison_interpretation(
     if len(ordered) > 1:
         runner_up = ordered.iloc[1]
         runner_score = float(runner_up[f"{metric}_median"])
-        advantage = (
-            (runner_score - best_score) / runner_score * 100.0
-            if runner_score > 0 else 0.0
-        )
         if abs(runner_score - best_score) < 1e-9:
             comparison = (
                 f"{runner_up['Method']} has the same median score "
                 f"({runner_score:.2f} {unit}), so the two methods are level on this measure."
             )
-        elif advantage > 0:
+        elif runner_score > 0:
+            advantage = (runner_score - best_score) / runner_score * 100.0
             comparison = (
-                f"The next closest is {runner_up['Method']} at {runner_score:.2f} {unit}; "
+                f"The next closest is {runner_up['Method']} at {runner_score:.2f} {unit}. "
                 f"{best_name}'s score is {advantage:.1f}% lower."
             )
         else:
@@ -393,34 +390,33 @@ def comparison_interpretation(
     if scope_label == "All stations in this time scale":
         location_text = f"across all {station_count} stations in this group"
     elif scope_label.startswith("One station"):
-        location_text = scope_label.replace("One station", "").strip(" —-")
+        station_name = scope_label.replace("One station", "").strip(" —-")
+        location_text = f"at {station_name}"
     else:
-        location_text = f"stations in {scope_label}"
+        location_text = f"across the stations in {scope_label}"
 
     if records > 1:
         spread_text = (
-            f"For {best_name}, the middle half of the scores runs from "
-            f"{q25:.2f} to {q75:.2f} {unit}. This shows how much its results "
-            "vary from one station or forecast round to another."
+            f"For {best_name}, the middle half of the scores falls between "
+            f"{q25:.2f} and {q75:.2f} {unit}. This gives you a sense of how much "
+            "the results vary from one station or forecast round to another."
         )
     else:
         spread_text = (
-            "There is only one station-and-period result behind this score, "
-            "so there is no wider range to show."
+            "There's only one score behind this result, so there's no wider range to show."
         )
 
     count_text = (
-        f"We're basing this on {records:,} station-and-forecast-round results, "
-        f"covering {points:,} forecast periods."
+        f"That's based on {records:,} scores — one for each station in each forecast "
+        f"round — covering {points:,} actual forecast periods."
     )
     closing = (
-        "This is the strongest result for the choices above. A different method may "
-        "do better at another station or in another period."
+        "This is the strongest result for the choices above. Another method may do "
+        "better at a different station or in a different period."
     )
     return "\n\n".join([
-        f"For the **{frequency.lower()}** forecasts in the **{segment_label.lower()}**, "
-        f"looking at **{location_text}**, **{best_name}** has the lowest {metric_name}: "
-        f"**{best_score:.2f} {unit}**.",
+        f"For the **{frequency.lower()}** **{segment_label.lower()}**, **{best_name}** "
+        f"has the lowest {metric_name} {location_text}: **{best_score:.2f} {unit}**.",
         comparison,
         spread_text,
         count_text,
