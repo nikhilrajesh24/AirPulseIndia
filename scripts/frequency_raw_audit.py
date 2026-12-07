@@ -54,7 +54,7 @@ def select_balanced_candidates(scores: pd.DataFrame) -> pd.DataFrame:
             & scores["frequency_screen_pass"].astype(str).str.lower().isin(["true", "1"])
         ].copy()
         if subset.empty:
-            raise ValueError(f"No aggregate-screen candidates for {frequency} {window_name}")
+            continue
         subset["minimum_annual_coverage_pct"] = pd.to_numeric(
             subset["minimum_annual_coverage_pct"], errors="coerce"
         )
@@ -98,7 +98,7 @@ def select_balanced_candidates(scores: pd.DataFrame) -> pd.DataFrame:
                 ),
             })
     selected = pd.DataFrame(selected_rows)
-    if selected.empty:
+    if not selected_rows:
         raise ValueError("Balanced station selection returned no candidates")
     return selected.sort_values(
         ["frequency", "state", "city", "station_id"]
