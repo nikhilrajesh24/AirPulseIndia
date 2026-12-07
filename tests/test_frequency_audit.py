@@ -11,14 +11,14 @@ def test_longest_false_run():
 
 
 def test_daily_weekly_monthly_full_year_pass():
-    dates = pd.date_range("2024-01-01", "2024-12-31", freq="D")
+    dates = pd.date_range("2020-01-01", "2024-12-31", freq="D")
     daily = pd.DataFrame({
         "date": dates,
         "n": [24] * len(dates),
         "mean": [30.0] * len(dates),
     })
     for frequency in ("daily", "weekly", "monthly"):
-        result = score_station_frequency(daily, date(2024, 1, 1), date(2024, 12, 31), frequency)
+        result = score_station_frequency(daily, date(2020, 1, 1), date(2024, 12, 31), frequency)
         assert result["frequency_screen_pass"] is True
         assert result["coverage_pct"] == 100.0
 
