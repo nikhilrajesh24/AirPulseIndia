@@ -893,6 +893,11 @@ def metric_label(metric: str) -> str:
 
 def model_comparison() -> None:
     st.header("Which methods made the most accurate forecasts?")
+    st.caption(
+        "These scores come from the fixed benchmark dataset and are kept separate "
+        "from live data refreshes. New observations update station history and "
+        "forecasts, but they do not move the benchmark's training, validation or final-test dates."
+    )
     st.write(
         "Choose the time scale, evaluation period and location you want to examine. "
         "The explanation below will change to describe the models' results for those selections."
