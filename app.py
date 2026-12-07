@@ -1193,6 +1193,7 @@ def methodology() -> None:
         "the histories of all stations in the same time-scale group."
     )
 
+    # Keep this walkthrough aligned with the chronological backtest in model_benchmark.py.
     st.subheader("4. How do we test the forecasts?")
 
     st.write(
