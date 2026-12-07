@@ -342,7 +342,7 @@ def recursive_global_predictions(
     std: float,
     lookback: int,
     frequency: str,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, float, float]:
     ml_history = [
         (i, float(value)) for i, value in enumerate(station["y"][:origin])
         if np.isfinite(value)
