@@ -1,0 +1,53 @@
+{
+  "source": "XKDR India Air Quality Database",
+  "network": "CPCB CAAQM only",
+  "parameter": "PM2.5",
+  "audit_start": "2024-01-01",
+  "audit_end": "2024-12-31",
+  "source_metadata": {
+    "schema_version": "v1",
+    "exported_at": "2026-11-24T06:54:03+00:00",
+    "timezone_note": "collected_at is naive. CPCB rows (source='cpcb_caaqm') are Indian Standard Time (UTC+05:30), stamped at the start of the hour. US embassy rows (source='us_embassy') are UTC, stamped hh:30 for the hour starting at hh:00 UTC (AirNow convention); add 5:30 to compare them with CPCB.",
+    "columns": {
+      "station_id": "VARCHAR",
+      "station_name": "VARCHAR",
+      "state_name": "VARCHAR",
+      "city_name": "VARCHAR",
+      "parameter_name": "VARCHAR",
+      "unit": "VARCHAR",
+      "collected_at": "TIMESTAMP",
+      "value": "DOUBLE",
+      "source": "VARCHAR ('cpcb_caaqm' | 'us_embassy')",
+      "year": "hive partition",
+      "month": "hive partition"
+    },
+    "measurements": {
+      "rows": 447092214,
+      "bytes": 846417730,
+      "n_months": 215,
+      "first_month": "2009-01",
+      "last_month": "2026-11"
+    },
+    "stations": 647,
+    "parameters": 24,
+    "your_tier": "demo",
+    "max_rows_per_query": 10000,
+    "query_timeout_seconds": 30.0
+  },
+  "stations_with_pm25_observations": 536,
+  "states_with_pm25_observations": 31,
+  "cities_with_pm25_observations": 281,
+  "quality_bands": {
+    "strong": 356,
+    "usable": 98,
+    "weak": 82
+  },
+  "states_with_strong_stations": 23,
+  "cities_with_strong_stations": 192,
+  "thresholds": {
+    "strong": "annual coverage >=80% and >=10 months with >=80% coverage",
+    "usable": "annual coverage >=65% and >=9 months with >=60% coverage",
+    "weak": "below usable threshold"
+  },
+  "coverage_caveat": "Monthly observation count is treated as hourly readings. This is a screening estimate; it does not validate sensor calibration, timestamp uniqueness or source-network quality."
+}
