@@ -26,7 +26,7 @@ pip install -r requirements.txt
 python scripts/coverage_audit.py
 ```
 
-The public demo key is used by default for the **2024 audit only**. It is limited to 10,000 rows per query and 2024 bulk data. For the wider historical audit, obtain a free personal key from [XKDR signup](https://airquality.xkdr.org/signup), then set:
+All audits require a private personal key from [XKDR signup](https://airquality.xkdr.org/signup). The public demo key is intentionally not used by the project scripts, to prevent silently auditing only its restricted 2024 data. Set:
 
 **PowerShell**
 ```powershell
@@ -38,7 +38,7 @@ python scripts/coverage_audit.py
 
 Do not commit your personal API key. In GitHub Actions, add it under **Settings → Secrets and variables → Actions → New repository secret** with the name `AQI_API_KEY`.
 
-For a multi-year GitHub audit, also add repository variables `AUDIT_START` and `AUDIT_END` (for example, `2022-01-01` and `2025-09-30`). Then open **Actions → AirPulseIndia data coverage audit → Run workflow**. The workflow reads the secret and variables automatically.
+For a multi-year coverage audit, set repository variables `AUDIT_START` and `AUDIT_END`. For the frequency-balanced audit, the workflow evaluates fixed daily, weekly and monthly history windows ending at the last complete published month. Then open **Actions → AirPulseIndia frequency-balanced audit → Run workflow**. The workflow reads the private secret automatically.
 
 The script splits measurement requests by calendar year and stops if any response is truncated. It does not fill missing readings or silently repair records.
 
@@ -56,7 +56,7 @@ These are screening thresholds, not proof that the data are unbiased or suitable
 
 ### Outputs
 
-The audit writes to `reports/`:
+The basic monthly-count coverage audit writes to `reports/`:
 
 - `station_coverage.csv` — station-wise completeness and geographic metadata
 - `state_summary.csv` — station counts by state and quality band
@@ -71,6 +71,12 @@ Patnaik, A. (2026). *India Air Quality Database*. XKDR Forum. https://doi.org/10
 Underlying sources: Central Pollution Control Board (CAAQM) and, where separately identified, the US Department of State via AirNow. This first audit filters to CPCB CAAQM stations for consistency. The compilation is released under CC BY 4.0; cite XKDR Forum and the source monitoring network.
 
 The source publishes readings as received and does not perform gap filling, outlier removal or calibration. It is not validated for regulatory, legal or health decisions.
+
+## Frequency-balanced coverage audit
+
+Run `python scripts/frequency_audit.py` after setting `AQI_API_KEY`. This fetches daily PM2.5 aggregates for CPCB stations in quarter-sized date requests and compares daily, weekly and monthly candidate series over multiple history windows (3, 5, 7, 9 and 11 years). Weekly values are derived by AirPulseIndia from daily aggregates; weekly is not a native API aggregation frequency. Outputs include station-, city- and state-level frequency scores. The screening rules are published in `reports/frequency_audit_summary.md`.
+
+A station passing aggregate screening is only a candidate. Before modelling, selected stations must also pass raw timestamp uniqueness, timestamp alignment, value and gap checks. The aggregate API does not expose enough detail to test these conditions.
 
 ## Project scope after the audit
 
@@ -87,4 +93,6 @@ The raw hourly audit is strict by design. The app should initially use the daily
 
 Daily means are calculated only when at least 18 of 24 hourly readings are valid. The daily station screen requires at least 90% eligible days in each year and no run of more than 7 ineligible days, with no duplicate timestamps, off-hour timestamps, invalid or negative values. The app-ready list currently contains six stations across Delhi, West Bengal, Bihar, Telangana and Uttar Pradesh (five cities).
 
-For Streamlit Community Cloud, the app can read the curated CSV from the repository's raw GitHub URL. The app does not need the XKDR API key to read this committed panel. The API key remains a GitHub Actions secret used by the data-validation workflow only.
+For Streamlit Community Cloud, the app can read the curated CSV from the repository's raw GitHub URL. The app does not need the XKDR API key to read this committed panel. The private API key remains a GitHub Actions secret used by the audit and refresh workflows only.
+
+See [DATA_SOURCES.md](DATA_SOURCES.md) for the full academic citation, underlying monitoring-network credit, CC BY 4.0 licence and credential-handling rules.
