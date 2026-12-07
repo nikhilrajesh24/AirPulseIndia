@@ -121,7 +121,7 @@ def consolidate_station_config(selected: pd.DataFrame) -> list[dict[str, Any]]:
         stations[station_id]["frequency_windows"][row["frequency"]] = {
             "window_name": row["window_name"],
             "start": row["frequency_start"],
-            "end": row["frequency_end"],
+            "end": row.get("frequency_end") or AUDIT_END.isoformat(),
         }
     for item in stations.values():
         item["raw_audit_start"] = min(
@@ -355,6 +355,61 @@ def build_frequency_panel(
     return result.reindex(columns=columns)
 
 
+def score_frequency_panel(
+    panel: pd.DataFrame,
+    frequency: str,
+    start: date,
+    end: date,
+) -> dict[str, Any]:
+    """Recheck frequency-specific completeness using the raw-derived target panel."""
+    frame = panel.copy()
+    frame["period_start"] = pd.to_datetime(frame["period_start"], errors="coerce")
+    frame["eligible"] = frame["eligible"].fillna(False).astype(bool)
+    flags = frame["eligible"].tolist()
+    thresholds = {
+        "daily": (700, 0.90, 7),
+        "weekly": (104, 0.85, 2),
+        "monthly": (60, 10 / 12, 2),
+    }
+    if frequency not in thresholds:
+        raise ValueError(f"Unsupported frequency: {frequency}")
+    minimum_points, annual_threshold, maximum_gap = thresholds[frequency]
+
+    annual_rates = []
+    for year in range(start.year, end.year + 1):
+        lower = pd.Timestamp(max(start, date(year, 1, 1)))
+        upper = pd.Timestamp(min(end, date(year, 12, 31)))
+        yearly = frame[
+            frame["period_start"].notna()
+            & (frame["period_start"] >= lower)
+            & (frame["period_start"] <= upper)
+        ]
+        if not yearly.empty:
+            annual_rates.append(float(yearly["eligible"].mean()))
+    minimum_annual = min(annual_rates) if annual_rates else 0.0
+
+    longest_gap = current_gap = 0
+    for flag in flags:
+        current_gap = 0 if flag else current_gap + 1
+        longest_gap = max(longest_gap, current_gap)
+    eligible_count = int(sum(flags))
+    coverage = float(frame["eligible"].mean()) if len(frame) else 0.0
+    passed = (
+        minimum_annual >= annual_threshold
+        and longest_gap <= maximum_gap
+        and eligible_count >= minimum_points
+    )
+    return {
+        "raw_frequency_eligible_periods": eligible_count,
+        "raw_frequency_expected_periods": int(len(frame)),
+        "raw_frequency_coverage_pct": round(coverage * 100, 2),
+        "raw_frequency_minimum_annual_coverage_pct": round(minimum_annual * 100, 2),
+        "raw_frequency_max_consecutive_missing_periods": int(longest_gap),
+        "raw_frequency_minimum_periods_required": minimum_points,
+        "raw_frequency_screen_pass": bool(passed),
+    }
+
+
 def run_audit() -> dict[str, Any]:
     score_path = REPORTS_DIR / "frequency_station_scores.csv"
     if not score_path.exists():
@@ -408,11 +463,14 @@ def run_audit() -> dict[str, Any]:
             "state": station["state"],
         }
         summary, _, _ = analyse_station(diagnostic_station, raw, start, AUDIT_END)
-        integrity_pass = raw_integrity_pass(summary)
-        frequency_specific_pass = (
-            summary["daily_validation_status"] == "PASS"
-            if frequency == "daily" else True
+        panel = build_frequency_panel(station, raw, frequency, start, AUDIT_END)
+        frequency_score = score_frequency_panel(panel, frequency, start, AUDIT_END)
+        units = sorted(
+            str(value) for value in raw.get("unit", pd.Series(dtype=str)).dropna().unique()
         )
+        unit_consistent = len(units) <= 1
+        integrity_pass = bool(raw_integrity_pass(summary) and unit_consistent)
+        frequency_specific_pass = frequency_score["raw_frequency_screen_pass"]
         final_pass = bool(integrity_pass and frequency_specific_pass)
         results.append({
             **selected_row,
@@ -437,13 +495,14 @@ def run_audit() -> dict[str, Any]:
             "daily_max_consecutive_missing_days": summary["daily_max_consecutive_missing_days"],
             "daily_series_pass": summary["daily_validation_status"] == "PASS",
             "raw_integrity_pass": integrity_pass,
+            "raw_units_found": "|".join(units),
+            "raw_units_consistent": unit_consistent,
             "frequency_specific_raw_pass": frequency_specific_pass,
+            **frequency_score,
             "final_raw_validation_status": "PASS" if final_pass else "REVIEW",
         })
         if final_pass:
-            panels[frequency].append(
-                build_frequency_panel(station, raw, frequency, start, AUDIT_END)
-            )
+            panels[frequency].append(panel)
 
     result_frame = pd.DataFrame(results)
     result_frame.to_csv(REPORTS_DIR / "frequency_raw_station_audit.csv", index=False)
