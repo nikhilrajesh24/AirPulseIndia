@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import sys
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -13,9 +14,11 @@ import numpy as np
 import pandas as pd
 import requests
 
-from scripts.frequency_raw_audit import build_frequency_panel
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.frequency_raw_audit import build_frequency_panel
 DATA_DIR = ROOT / "data"
 REPORTS_DIR = ROOT / "reports"
 CONFIG_PATH = ROOT / "config" / "frequency_validation_stations.json"
