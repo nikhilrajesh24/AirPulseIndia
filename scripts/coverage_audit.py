@@ -277,7 +277,7 @@ def calculate_station_coverage(
             "audit_end": end.isoformat(),
             "expected_hours": hours_expected,
             "observed_readings": int(total),
-            "annual_coverage_pct": round(annual_rate * 100, 2),
+            "audit_window_coverage_pct": round(annual_rate * 100, 2),
             "months_with_data": months_present,
             "months_at_least_80pct": months_80,
             "months_at_least_60pct": months_60,
@@ -315,7 +315,7 @@ def grouped_summary(audit: pd.DataFrame, field: str) -> pd.DataFrame:
             usable=("quality_band", lambda values: int((values == "usable").sum())),
             weak=("quality_band", lambda values: int((values == "weak").sum())),
             stations_with_3plus_strong_years=("years_meeting_strong_threshold", lambda values: int((values >= 3).sum())),
-            mean_annual_coverage_pct=("annual_coverage_pct", "mean"),
+            mean_audit_window_coverage_pct=("audit_window_coverage_pct", "mean"),
         )
         .reset_index()
         .sort_values(
@@ -339,6 +339,9 @@ def write_reports(
     by_city.to_csv(REPORTS_DIR / "city_summary.csv", index=False)
 
     bands = audit["quality_band"].value_counts().to_dict()
+    total_months = len(pd.period_range(start=start.isoformat()[:7], end=end.isoformat()[:7], freq="M"))
+    strong_months_required = math.ceil((10 / 12) * total_months)
+    usable_months_required = math.ceil((9 / 12) * total_months)
     summary = {
         "source": "XKDR India Air Quality Database",
         "network": "CPCB CAAQM only",
@@ -353,8 +356,8 @@ def write_reports(
         "states_with_strong_stations": int((by_state["strong"] > 0).sum()),
         "cities_with_strong_stations": int((by_city["strong"] > 0).sum()),
         "thresholds": {
-            "strong": "annual coverage >=80% and >=10 months with >=80% coverage",
-            "usable": "annual coverage >=65% and >=9 months with >=60% coverage",
+            "strong": f"audit-window coverage >=80% and >={strong_months_required}/{total_months} months with >=80% coverage",
+            "usable": f"audit-window coverage >=65% and >={usable_months_required}/{total_months} months with >=60% coverage",
             "weak": "below usable threshold",
         },
         "coverage_caveat": (
@@ -390,9 +393,11 @@ Cities: {summary['cities_with_pm25_observations']}
 
 ## Screening thresholds
 
-- Strong: annual hourly coverage >=80% and >=10 months with >=80% coverage.
-- Usable: annual hourly coverage >=65% and >=9 months with >=60% coverage.
+- Strong: audit-window hourly coverage >=80% and at least {strong_months_required}/{total_months} included months with >=80% coverage.
+- Usable: audit-window hourly coverage >=65% and at least {usable_months_required}/{total_months} included months with >=60% coverage.
 - Weak: below the usable threshold.
+
+Year-by-year coverage is reported separately; `minimum_annual_coverage_pct` is the lowest annual coverage across the included years.
 
 These are screening rules only. Before modelling, inspect timestamp duplicates, long gaps, outliers,
 sensor changes and station-specific reporting patterns.
