@@ -660,9 +660,9 @@ def overview() -> None:
                 if source_latest else ""
             )
             st.caption(
-                f"**Live data:** latest successful refresh **{refreshed_at}**. "
-                f"Scheduled checks run every 6 hours.{latest_text} "
-                "If XKDR has no new readings, the previous data stays available."
+                f"**Live data:** last time new readings were saved **{refreshed_at}**. "
+                f"The app checks XKDR every 6 hours.{latest_text} "
+                "A check with no new validated readings leaves the saved data unchanged."
             )
         except (OSError, json.JSONDecodeError):
             st.caption(
