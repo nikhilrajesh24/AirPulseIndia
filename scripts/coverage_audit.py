@@ -13,8 +13,6 @@ import pandas as pd
 import requests
 
 API_BASE = "https://airquality.xkdr.org"
-PUBLIC_DEMO_KEY = "aqi_demo_wbf92Qx21zX-Wa_Tg8Dx1nXe"
-DEFAULT_YEAR = 2024
 TIMEOUT_SECONDS = 90
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS_DIR = ROOT / "reports"
@@ -29,7 +27,12 @@ def audit_period() -> tuple[date, date]:
 
 
 def make_session() -> requests.Session:
-    key = os.getenv("AQI_API_KEY", "").strip() or PUBLIC_DEMO_KEY
+    key = os.getenv("AQI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError(
+            "AQI_API_KEY is required. Store it in your local environment or GitHub Actions secret; "
+            "never commit or publish the key."
+        )
     session = requests.Session()
     session.headers.update({
         "Authorization": f"Bearer {key}",
