@@ -34,11 +34,11 @@ MODEL_NAMES = {
 }
 
 MODEL_EXPLANATIONS = {
-    "SeasonalNaive": "Uses the value from the matching point in the previous seasonal cycle (for example, the same weekday last week for daily data).",
-    "LastValueNaive": "Assumes the next periods will stay at the latest available PM2.5 value. This is a simple reference point for the other models.",
-    "SARIMAX": "A statistical time-series model fitted separately to the selected monitoring station. It uses that station's past PM2.5 values.",
-    "HistGradientBoosting": "A machine-learning model trained across stations in the selected frequency. It learns patterns from recent PM2.5 values, gaps in the history, calendar timing and station identity.",
-    "LSTM_Global": "A deep-learning sequence model trained across stations in the selected frequency. It learns patterns from ordered histories of past PM2.5 values, along with calendar timing and station identity.",
+    "SeasonalNaive": "Looks back one full seasonal cycle and repeats the matching reading. For example, a daily forecast uses the same day of the previous week.",
+    "LastValueNaive": "A simple starting point: it repeats the latest recorded PM2.5 average for every future period.",
+    "SARIMAX": "A statistical model fitted to this station's own history. It looks for patterns in past readings, including patterns that repeat over time.",
+    "HistGradientBoosting": "A machine-learning model that looks for useful patterns in recent readings, calendar dates and gaps in the data. It learns from all stations in this time-scale group.",
+    "LSTM_Global": "A neural network that reads past PM2.5 values in order and learns patterns across stations in this time-scale group.",
 }
 
 st.set_page_config(
@@ -222,19 +222,19 @@ def history_interpretation(
         if recent_change is not None:
             if abs(recent_change) < 0.05:
                 recent_text = (
-                    f"Looking at the most recent fifth of usable periods, the median "
+                    f"Looking at the most recent 20% of usable readings, the median "
                     f"is {recent_median:.1f} µg/m³ — almost unchanged from the earlier "
                     f"periods ({earlier_median:.1f} µg/m³)."
                 )
             elif recent_change > 0:
                 recent_text = (
-                    f"Across the most recent fifth of usable periods, the median is "
+                    f"Across the most recent 20% of usable readings, the median is "
                     f"{recent_median:.1f} µg/m³. That's {recent_change:.1f}% higher "
                     f"than the earlier-period median of {earlier_median:.1f} µg/m³."
                 )
             else:
                 recent_text = (
-                    f"Across the most recent fifth of usable periods, the median is "
+                    f"Across the most recent 20% of usable readings, the median is "
                     f"{recent_median:.1f} µg/m³. That's {abs(recent_change):.1f}% lower "
                     f"than the earlier-period median of {earlier_median:.1f} µg/m³."
                 )
@@ -721,7 +721,7 @@ def forecast_explorer() -> None:
         "Choose a station and how far ahead to forecast. AirPulse will fit the available "
         "models using historical data, then show their estimates for the coming periods."
     )
-    frequency = st.selectbox("Forecast at this time scale", list(PANELS), key="forecast_frequency")
+    frequency = st.selectbox("Choose a time scale", list(PANELS), key="forecast_frequency")
     frame = load_panel(frequency)
     city, state, station_id, station = choose_station(frame, "forecast")
     settings = PANELS[frequency]
@@ -866,7 +866,7 @@ def model_comparison() -> None:
         return
 
     frequency = st.selectbox(
-        "Forecast at this time scale", list(PANELS), key="comparison_frequency"
+        "Choose a time scale", list(PANELS), key="comparison_frequency"
     )
     segment_choice = st.radio(
         "Which results would you like to see?",
