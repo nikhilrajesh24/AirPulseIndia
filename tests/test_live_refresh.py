@@ -75,6 +75,39 @@ def test_incremental_raw_validation_keeps_valid_hourly_rows():
     assert cleaned["value"].tolist() == [10.0, 12.0]
 
 
+def test_partial_period_does_not_erase_a_previously_complete_average():
+    old = _panel_rows()
+    new_rows = []
+    for station in ["a", "b"]:
+        for day in range(2, 5):
+            new_rows.append({
+                "station_id": station,
+                "station_name": station,
+                "city": "Test city",
+                "state": "Test state",
+                "frequency": "daily",
+                "period_start": pd.Timestamp(2026, 11, day),
+                "period_end": pd.Timestamp(2026, 11, day),
+                "pm25_mean_ug_m3": float(day * 10) if station == "a" else float("nan"),
+                "hourly_observations": 24 if station == "a" else 4,
+                "expected_hourly_observations": 24,
+                "eligible": station == "a",
+            })
+    merged = merge_recent_rows(
+        old, pd.DataFrame(new_rows), date(2026, 11, 2), date(2026, 11, 4)
+    )
+    b_day_2 = merged[
+        (merged["station_id"] == "b")
+        & (merged["period_start"] == pd.Timestamp("2026-11-02"))
+    ]
+    b_day_4 = merged[
+        (merged["station_id"] == "b")
+        & (merged["period_start"] == pd.Timestamp("2026-11-04"))
+    ]
+    assert b_day_2.iloc[0]["pm25_mean_ug_m3"] == 2.0
+    assert pd.isna(b_day_4.iloc[0]["pm25_mean_ug_m3"])
+
+
 def test_merge_replaces_good_station_rows_but_preserves_rejected_station_history():
     old = _panel_rows()
     new_rows = []
