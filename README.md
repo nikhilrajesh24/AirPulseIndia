@@ -22,14 +22,20 @@ To deploy it, create an app at [Streamlit Community Cloud](https://share.streaml
 ## What you can do in the app
 
 - **Overview:** see how many stations and usable averages are available for daily, weekly and monthly forecasting.
-- **Explore a station:** select a city and monitoring station to view its recorded PM2.5 history.
-- **Forecast future PM2.5:** choose how far ahead to forecast and compare the five model estimates.
-- **Compare models:** compare forecasts with readings that were held back from model training. Validation results and the final test are shown separately.
+- **Explore a station:** select a city and monitoring station to view its recorded PM2.5 history, with an interpretation of the latest reading, historical median, recent-period movement and data coverage.
+- **Forecast future PM2.5:** choose how far ahead to forecast and compare the five model estimates. The app explains the range of estimates and how the horizon-end projection compares with the latest recorded value.
+- **Compare models:** filter results by frequency, validation/final-test period and all stations, one city or one station. The interpretation updates to identify the lowest-error method and describe the score range for the exact selection.
 - **How the project works:** read about the data, models, validation and limitations in plain language.
 
 ## The data
 
 The project uses PM2.5 readings from the Central Pollution Control Board (CPCB) Continuous Ambient Air Quality Monitoring (CAAQM) network, accessed through the India Air Quality Database maintained by XKDR Forum.
+
+Original source links:
+- [XKDR India Air Quality Database](https://www.xkdr.org/system/india-air-quality-database)
+- [XKDR data/API access](https://airquality.xkdr.org/) and [API documentation](https://github.com/xKDR/Air-Quality-Database/blob/main/docs/PUBLIC_API.md)
+- [CPCB CAAQMS monitoring portal](https://app.cpcbccr.com/ccr/#/caaqm-dashboard-all/caaqm-landing) and [CPCB all-India station list](https://app.cpcbccr.com/ccr_docs/caaqms_list_All_India.pdf)
+- [Archived dataset and recommended citation](https://doi.org/10.5281/zenodo.24869180)
 
 The frequency-specific model panels contain:
 
