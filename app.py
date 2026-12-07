@@ -144,23 +144,22 @@ DATA_DOI_URL = "https://doi.org/10.5281/zenodo.24869180"
 
 
 def source_links() -> None:
-    st.markdown("**Where the data comes from**")
+    st.markdown("**Want to check the original sources?**")
     st.markdown(
         f"[XKDR's India Air Quality Database]({XKDR_DATA_URL}) · "
         f"[XKDR data access]({XKDR_API_URL}) · "
-        f"[XKDR API documentation]({XKDR_API_DOCS_URL})"
+        f"[XKDR API guide]({XKDR_API_DOCS_URL})"
     )
     st.markdown(
         f"[CPCB monitoring dashboard]({CPCB_CAAQMS_URL}) · "
-        f"[CPCB's station list]({CPCB_STATION_LIST_URL}) · "
+        f"[CPCB station list]({CPCB_STATION_LIST_URL}) · "
         f"[Dataset record and citation]({DATA_DOI_URL})"
     )
     st.caption(
-        "AirPulse India uses CPCB CAAQMS PM2.5 observations accessed through the "
-        "XKDR India Air Quality Database. XKDR provides the data compilation and API; "
-        "CPCB is the underlying monitoring-network source."
+        "The readings are from CPCB monitoring stations. We access them through "
+        "XKDR's India Air Quality Database, which compiles the data and makes them "
+        "available through an API."
     )
-
 
 def percentage_change(new_value: float, old_value: float) -> float | None:
     if not np.isfinite(new_value) or not np.isfinite(old_value) or abs(old_value) < 1e-9:
@@ -609,39 +608,41 @@ def page_header() -> None:
 
 
 def overview() -> None:
-    st.header("A quick look at AirPulse India")
+    st.header("Welcome to AirPulse India")
     st.write(
-        "AirPulse India studies whether past PM2.5 readings can help predict future "
-        "readings at individual monitoring stations. It compares statistical, "
-        "machine-learning and deep-learning methods using the same historical data."
+        "This project looks at whether past PM2.5 readings can help us estimate "
+        "future levels at air-quality monitoring stations. We compare five forecasting "
+        "methods and test them on readings that were kept out of training."
     )
     st.info(
-        "**The forecast target is PM2.5 concentration**, measured in micrograms per "
-        "cubic metre (µg/m³). Daily, weekly and monthly averages are studied separately."
+        "We're forecasting average PM2.5 concentration, measured in micrograms per "
+        "cubic metre (µg/m³). We look at daily, weekly and monthly averages separately."
     )
 
     st.header("Where the readings come from")
     st.write(
-        "The measurements originate from India's Continuous Ambient Air Quality "
-        "Monitoring network. AirPulse accesses the CPCB PM2.5 records through the "
-        "India Air Quality Database maintained by XKDR Forum. The project then checks "
-        "the records and prepares the daily, weekly and monthly forecasting panels."
+        "The readings come from CPCB monitoring stations across India. We access them "
+        "through the India Air Quality Database maintained by XKDR Forum, then check "
+        "and prepare them for daily, weekly and monthly forecasts."
     )
     source_links()
 
     panels = {name: load_panel(name) for name in PANELS}
     stats = {name: panel_stats(frame) for name, frame in panels.items()}
+    st.subheader("How much data is available?")
     columns = st.columns(3)
     for column, frequency in zip(columns, PANELS):
         info = stats[frequency]
         with column:
             st.metric(f"{frequency} stations", f"{info['stations']}")
             st.caption(f"{info['cities']} cities · {info['states']} states/UTs")
-            st.caption(f"{info['eligible']:,} {frequency.lower()} averages that passed the data checks")
+            st.caption(
+                f"{info['eligible']:,} {frequency.lower()} averages passed the data checks"
+            )
 
     summary = pd.DataFrame([
         {
-            "Forecast frequency": frequency,
+            "Time scale": frequency,
             "Stations": info["stations"],
             "Cities": info["cities"],
             "States / UTs": info["states"],
@@ -652,34 +653,36 @@ def overview() -> None:
     ])
     st.dataframe(summary, use_container_width=True, hide_index=True)
 
-    with st.expander("Why does the number of stations change with the time scale?"):
+    with st.expander("Why do the station counts change between daily, weekly and monthly data?"):
         st.write(
-            "A station may have enough complete records to support monthly averages but "
-            "not enough consistent records for daily forecasting, or vice versa. We "
-            "therefore check each frequency separately and include only stations that "
-            "meet that frequency's requirements. The three station counts should not "
-            "be added together because some stations appear in more than one panel."
+            "Not every station has enough consistent readings for every time scale. "
+            "A station might qualify for monthly forecasts but not daily ones. We check "
+            "each time scale on its own and include only stations that meet its data "
+            "requirements. Some stations appear in more than one group, so don't add "
+            "the three station counts together."
         )
-    with st.expander("When do we count an average as usable?"):
+    with st.expander("When does a period count as usable?"):
         st.write(
-            "A period is counted as usable only when it meets the project's observation "
-            "coverage rule. Periods that fail the rule remain blank. We do not fill "
-            "missing readings with estimates or carry values forward."
+            "We count a day, week or month only when enough underlying readings are "
+            "available. If a period falls short, we leave it blank. We don't fill the "
+            "gap with an estimate or copy the previous reading forward."
         )
-
 
 def station_explorer() -> None:
-    st.header("Look at a station's past readings")
+    st.header("Explore past readings")
     st.write(
-        "Choose a time scale, city and station to see the PM2.5 readings available for "
-        "that location. This page shows recorded historical data; it does not show forecasts."
+        "Choose a time scale, city and monitoring station to see how PM2.5 has changed "
+        "over time. This page shows recorded readings, not forecasts."
     )
-    frequency = st.selectbox("Group readings by", list(PANELS), key="history_frequency")
+    frequency = st.selectbox("Show readings by", list(PANELS), key="history_frequency")
     frame = load_panel(frequency)
     city, state, station_id, station = choose_station(frame, "history")
     eligible = station["pm25_mean_ug_m3"].dropna()
     if eligible.empty:
-        st.warning("We couldn't find any periods that meet the data checks for this station and time scale.")
+        st.warning(
+            "We couldn't find any periods that meet the data checks for this station "
+            "and time scale."
+        )
         return
 
     st.subheader(f"{city}, {state}")
@@ -697,8 +700,8 @@ def station_explorer() -> None:
         station, station["pm25_mean_ug_m3"],
     ))
     st.caption(
-        "Each point is the average for one day, week or month. A gap means that the "
-        "period did not meet the data-coverage rule; it has not been filled."
+        "Each point is one daily, weekly or monthly average. A gap means there "
+        "weren't enough readings for that period, so we've left it blank."
     )
     with st.expander("See the latest readings"):
         recent = station.tail(15).copy()
@@ -710,12 +713,12 @@ def station_explorer() -> None:
         })
         st.dataframe(recent, use_container_width=True, hide_index=True)
 
-
 def forecast_explorer() -> None:
     st.header("Estimate future PM2.5 levels")
     st.write(
-        "Choose a station and how far ahead to forecast. AirPulse will fit the available "
-        "models using historical data, then show their estimates for the coming periods."
+        "Pick a station and decide how far ahead you'd like to look. We'll use its "
+        "history to build forecasts and show what each method expects for the coming "
+        "days, weeks or months."
     )
     frequency = st.selectbox("Choose a time scale", list(PANELS), key="forecast_frequency")
     frame = load_panel(frequency)
@@ -739,23 +742,25 @@ def forecast_explorer() -> None:
         f"latest period in the data: **{last_date:%d %b %Y}**"
     )
     st.info(
-        "The estimates use past PM2.5 readings only. The models do not currently use "
-        "weather forecasts, traffic, emissions or upcoming events. Treat the results as "
-        "research projections, not as live readings or health advice."
+        "These estimates use past PM2.5 readings. They don't account for future weather, "
+        "traffic, emissions or local events, so treat them as research estimates — not "
+        "live readings or health advice."
     )
     with st.expander("A quick guide to the five methods"):
         for key, label in MODEL_NAMES.items():
             st.markdown(f"**{label}.** {MODEL_EXPLANATIONS[key]}")
         st.caption(
-            "The two machine-learning models learn from the selected frequency's "
-            "stations together. SARIMAX is fitted to the chosen station alone."
+            "Gradient boosting and LSTM learn from the histories of all stations in "
+            "this time-scale group. SARIMAX uses this station's history on its own."
         )
 
     stat = (DATA_DIR / settings["file"]).stat()
     signature = f"{stat.st_size}:{stat.st_mtime_ns}"
     if st.button("Make the forecast", type="primary", key="create_forecast"):
         cached_forecast.clear()
-        with st.spinner("We're fitting the models and working out the forecasts. The first run can take a few minutes."):
+        with st.spinner(
+            "We're fitting the models and working out the forecasts. The first run can take a few minutes."
+        ):
             try:
                 forecast, statuses = cached_forecast(
                     frequency, station_id, horizon, signature
@@ -772,7 +777,7 @@ def forecast_explorer() -> None:
     result = st.session_state.get("airpulse_forecast")
     expected_key = (frequency, station_id, horizon, signature)
     if not result or result.get("key") != expected_key:
-        st.caption("Your forecast will appear here after you select **Make the forecast**.")
+        st.caption("Your forecast will appear here once you select **Make the forecast**.")
         return
 
     forecast = result["forecast"]
@@ -817,8 +822,8 @@ def forecast_explorer() -> None:
 
     st.subheader("How the methods compare over your chosen period")
     st.write(
-        "This table summarises each method over the horizon you selected. The first and "
-        "last columns help show whether a method's forecast moves up or down during that period."
+        "This table gives you a quick summary of each method's forecasts. Compare "
+        "the first and last values to see how each method expects PM2.5 to change."
     )
     st.dataframe(forecast_summary.round(2), use_container_width=True, hide_index=True)
 
@@ -826,11 +831,10 @@ def forecast_explorer() -> None:
         st.dataframe(statuses, use_container_width=True, hide_index=True)
 
     st.caption(
-        "Forecasts are made one period at a time. After predicting the first future "
-        "period, a model uses its own prediction as part of the input for the next one. "
-        "It does not get to see the actual future readings."
+        "Each method predicts one period at a time. To predict the next period, it "
+        "uses its own previous prediction along with the past data. It never gets to "
+        "see the actual future readings."
     )
-
 
 def metric_label(metric: str) -> str:
     return {
@@ -1149,50 +1153,51 @@ def model_comparison() -> None:
 def methodology() -> None:
     st.header("How we built and tested the forecasts")
     st.write(
-        "This page explains where the data come from, what each model does and how "
-        "we check whether its forecasts are genuinely useful."
+        "Here's where the readings come from, what each method does and how we check "
+        "its forecasts against data it hasn't seen before."
     )
 
     st.subheader("1. What are we trying to predict?")
     st.write(
-        "The project predicts the average PM2.5 concentration recorded at an individual "
-        "monitoring station. PM2.5 refers to fine particles in the air. The target is "
-        "measured in µg/m³. We treat daily, weekly and monthly averages as three separate tasks."
+        "We estimate the average PM2.5 concentration at each monitoring station. "
+        "PM2.5 is made up of tiny particles in the air. We measure it in micrograms "
+        "per cubic metre (µg/m³), and look at daily, weekly and monthly averages separately."
     )
 
     st.subheader("2. Where do the readings come from?")
     st.write(
-        "The observations originate from CPCB Continuous Ambient Air Quality Monitoring "
-        "(CAAQMS) stations. AirPulse accesses them through the India Air Quality Database "
-        "maintained by XKDR Forum. The source provides hourly readings; the project uses "
-        "them to prepare daily, weekly and monthly station-level averages."
+        "The readings come from CPCB's Continuous Ambient Air Quality Monitoring "
+        "stations. We access them through the India Air Quality Database maintained "
+        "by XKDR Forum. The source provides hourly readings, which we use to build "
+        "daily, weekly and monthly averages for each station."
     )
     source_links()
     st.write(
-        "Before forecasting, the project checks timestamps, duplicate records, valid "
-        "numeric values, negative readings, station and pollutant identity, measurement "
-        "units, data coverage and long gaps. A period that fails its coverage rule is "
-        "left blank rather than filled with an estimated value."
+        "Before using the data, we check that dates and times make sense, that readings "
+        "are numeric and non-negative, and that each record belongs to the right station "
+        "and pollutant. We also check the units, missing periods and long gaps. If a "
+        "period doesn't meet the coverage rule, we leave it blank rather than guessing a value."
     )
     st.warning(
-        "These checks establish whether records are structurally usable; they do not "
-        "independently prove that a monitoring instrument is calibrated."
+        "These checks help us spot incomplete or inconsistent records. They don't tell "
+        "us whether a monitor has been independently calibrated."
     )
 
     st.subheader("3. Which methods are we comparing?")
     for key, label in MODEL_NAMES.items():
-        st.markdown(f"**{label}**  \n{MODEL_EXPLANATIONS[key]}")
+        st.markdown(f"**{label}**  
+{MODEL_EXPLANATIONS[key]}")
     st.write(
-        "The comparison includes three statistical reference approaches (two simple "
-        "benchmarks and SARIMAX), one machine-learning model and one deep-learning model. "
-        "SARIMAX is fitted separately for each station. The gradient-boosting and LSTM "
-        "models learn from station histories pooled within the selected frequency."
+        "We compare three statistical approaches (two simple reference methods and "
+        "SARIMAX), one machine-learning method and one deep-learning method. SARIMAX "
+        "is fitted separately for each station. Gradient boosting and LSTM learn from "
+        "the histories of all stations in the same time-scale group."
     )
 
     st.subheader("4. How do we check the models on data they haven't seen?")
     st.write(
-        "We keep the order of time intact. We do not randomly shuffle dates into "
-        "training and test sets."
+        "We keep dates in order. We don't randomly mix older and newer readings, "
+        "because that could let future information leak into training."
     )
     steps = st.columns(3)
     with steps[0]:
@@ -1205,50 +1210,49 @@ def methodology() -> None:
         st.metric("Final 15%", "Final test")
         st.caption("We keep this final part untouched until we've finished comparing the models.")
     st.write(
-        "For each validation round, the model is trained using only dates available "
-        "before that round begins. The training history grows as time moves forward. "
-        "The final test is evaluated after the validation exercise and is not used to "
-        "choose the model."
+        "At each validation round, a model can only use information that would have "
+        "been available at that point in time. We add more history as we move through "
+        "the rounds. The final test comes afterwards and is kept out of model selection."
     )
     st.write(
-        "Each model forecasts a full block of future dates. For later dates in that "
-        "block, it uses its own earlier predictions, not the actual future readings. "
-        "This reflects how a multi-period forecast would be used in practice."
+        "Each model predicts several periods ahead in one go. After its first prediction, "
+        "it uses that prediction to help make the next one. It never uses the actual "
+        "future readings while making the forecast."
     )
 
     st.subheader("5. How do we decide which forecasts are more accurate?")
     st.markdown(
         """
-        - **MAE:** the average distance between a forecast and the recorded value.
+        - **MAE:** tells us, on average, how far a forecast was from the recorded value.
           It is measured in µg/m³; lower is better.
-        - **RMSE:** similar to MAE, but large misses count more heavily; lower is better.
-        - **sMAPE:** expresses the error as a percentage; lower is better.
-        - **WAPE and MASE:** additional error measures available in the detailed benchmark report.
-        - **R²:** a supplementary measure of how much variation is explained. It is not
-          used alone to decide which model is best.
+        - **RMSE:** also uses µg/m³, but gives more weight to large misses.
+        - **sMAPE:** shows the size of the error as a percentage.
+        - **WAPE and MASE:** two other ways to describe forecast error.
+        - **R²:** gives supporting information about how closely forecasts follow changes
+          in the readings. We don't use it on its own to pick a winner.
         """
     )
     st.write(
-        "Within each station and forecast round, all models are scored on the same "
-        "dates where the actual reading is usable and every model produced a forecast. "
-        "We then summarise scores across stations and rounds using the median and "
-        "25th–75th percentile range. This prevents one model from appearing better "
-        "simply because it was scored on easier dates."
+        "For each station and forecast round, we compare all methods on exactly the "
+        "same dates: the reading must be available, and every method must have made "
+        "a prediction. We then look at the median score and the range covering the "
+        "middle half of results across stations and rounds. That way, no method gets "
+        "an easier set of dates to score against."
     )
     st.write(
-        "Daily, weekly and monthly error values are not ranked against one another. "
-        "The correct comparison is between models doing the same forecasting task."
+        "We don't rank daily, weekly and monthly errors against one another. The "
+        "periods are different, so we compare methods within the same time scale."
     )
 
     st.subheader("6. What should we bear in mind?")
     st.write(
-        "The models use past PM2.5 readings, station identity and calendar timing. "
-        "They do not currently use weather, traffic, emissions, policy changes or "
-        "special events. Forecast accuracy may therefore be limited when these factors change."
+        "The models learn from past PM2.5 readings and calendar patterns. They don't "
+        "currently know about weather, traffic, emissions, policy changes or local events. "
+        "A sudden change in any of these could make the forecasts less accurate."
     )
     st.write(
-        "AirPulse India is an academic forecasting project. Its forecasts are not "
-        "real-time monitor readings, a regulatory assessment or health advice."
+        "AirPulse India is a forecasting project for research and learning. Its estimates "
+        "aren't live readings, an official air-quality assessment or health advice."
     )
 
     with st.expander("Data citation and licence"):
@@ -1271,7 +1275,6 @@ def methodology() -> None:
             "[Model validation protocol](https://github.com/nikhilrajesh24/AirPulseIndia/blob/main/MODEL_VALIDATION_PROTOCOL.md) · "
             "[Data sources and processing](https://github.com/nikhilrajesh24/AirPulseIndia/blob/main/DATA_SOURCES.md)"
         )
-
 
 def main() -> None:
     page_header()
