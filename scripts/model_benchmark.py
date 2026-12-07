@@ -148,9 +148,13 @@ def seasonal_mase_scale(y_train: np.ndarray, season: int) -> float:
     return float(np.mean(errors)) if len(errors) else np.nan
 
 
-def load_frequency_panel(frequency: str) -> tuple[list[dict[str, Any]], pd.DatetimeIndex]:
+def load_frequency_panel(
+    frequency: str,
+    file_path: str | Path | None = None,
+) -> tuple[list[dict[str, Any]], pd.DatetimeIndex]:
     spec = FREQUENCIES[frequency]
-    frame = pd.read_csv(DATA_DIR / spec["file"], parse_dates=["period_start"])
+    source_path = Path(file_path) if file_path is not None else DATA_DIR / spec["file"]
+    frame = pd.read_csv(source_path, parse_dates=["period_start"])
     required = {
         "station_id", "station_name", "city", "state", "period_start",
         "pm25_mean_ug_m3", "eligible",
