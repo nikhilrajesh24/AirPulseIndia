@@ -1,98 +1,114 @@
 # AirPulseIndia
 
-A reproducible data-quality and coverage audit for India's hourly air-quality monitoring network, followed by a focused PM2.5 forecasting project if the station histories pass validation.
+**A reproducible, multi-frequency PM2.5 forecasting and model-comparison project for India.**
 
-## Phase 1: station coverage audit
+AirPulseIndia uses hourly CPCB CAAQM monitoring readings from the XKDR India Air Quality Database. It audits station coverage, constructs daily/weekly/monthly PM2.5 targets, validates candidate histories against raw timestamps, and compares statistical, machine-learning and deep-learning forecasts on chronological validation and final-test periods.
 
-The first deliverable is deliberately **not** a forecasting app. It checks whether PM2.5 observations are sufficiently complete across multiple Indian states before any modelling begins.
+The project deliberately separates three claims:
+1. A station has enough data for a particular forecasting frequency.
+2. A model predicts held-out observations accurately for that station/frequency.
+3. The underlying monitor reading is independently calibrated ground truth.
 
-The audit uses the [XKDR India Air Quality Database](https://airquality.xkdr.org/), which provides station metadata and hourly CPCB observations through an API and monthly Parquet files.
+The first two can be tested here. The project does not certify sensor calibration.
 
-### What it checks
+## Current data panels
 
-- Actual dataset metadata and available export period
-- CPCB station inventory and station-level PM2.5 availability
-- Monthly observation counts and estimated hourly completeness
-- Number of stations meeting the same consistency thresholds
-- Geographic breadth: states and cities represented by strong stations
-- Truncated API responses, missing months and suspicious over-counts
+The nationwide aggregate audit covered **632 CPCB stations**, **326 cities**, **33 states/UTs** and 1,080,182 daily aggregate records (2016-01-01 to 2026-10-31). It compared five history windows and three frequencies.
 
-### Run locally
+The initial aggregate screen selected geographically balanced candidate panels. A second-stage raw audit then fetched **2,231,825 hourly readings** for 54 unique candidates across 80 station-frequency assignments. The latest raw validation passed all 19 unit tests and all 80 station-frequency assignments.
+
+| Panel | Stations | Cities | States/UTs | Forecast history | Eligible target periods |
+|---|---:|---:|---:|---|---:|
+| Daily | 32 | 32 | 15 | 2024-01 to 2026-10 | 31,886 |
+| Weekly | 25 | 25 | 12 | 2022-01 to 2026-10 | 6,099 |
+| Monthly | 23 | 23 | 11 | 2020-01 to 2026-10 | 1,854 |
+
+The panels are independent frequency-specific candidate sets; stations can appear in more than one frequency. Their sizes are not forecast-accuracy scores.
+
+### Model-panel files
+
+- `data/frequency_daily_model_panel.csv`
+- `data/frequency_weekly_model_panel.csv`
+- `data/frequency_monthly_model_panel.csv`
+
+Each row identifies a station, city, state, target period, PM2.5 mean, underlying hourly observation count and eligibility flag. An ineligible target stays blank. No missing target is interpolated or silently filled.
+
+### Raw data validation
+
+The raw audit checks duplicate timestamps, on-hour alignment, parseable timestamps, valid finite numeric values, negative readings, parameter/station identity and measurement-unit consistency. It then rechecks each frequency's own annual completeness, maximum missing run and minimum number of eligible target periods.
+
+In the audited candidate sample there were no duplicate timestamps, off-hour timestamps, invalid/non-numeric values, negative readings, station/parameter mismatches or unit inconsistencies. Observations above 500 µg/m³ are flagged for inspection rather than automatically deleted; zeros are retained. These structural checks do not establish instrument calibration.
+
+## Forecasting and model comparison
+
+The benchmark compares five methods within each frequency:
+
+**Statistical:** seasonal naive, last-value naive and station-specific SARIMAX.
+
+**Machine learning:** panel-global HistGradientBoosting using past PM2.5 values, elapsed-period information, calendar season and station identity.
+
+**Deep learning:** panel-global LSTM using the same station histories, time-gap information, calendar season and station identity.
+
+The model-design difference is explicit: SARIMAX is fitted separately to each station, while ML and LSTM learn shared patterns across the stations in one frequency panel. All five methods are evaluated on the same station/frequency/fold target dates.
+
+### Chronological evaluation
+
+The benchmark uses expanding-window chronological validation:
+- first 65% of periods for the initial training window,
+- next 20% divided into five expanding validation forecast blocks,
+- final 15% retained as an untouched test block.
+
+Forecasts are recursive across each block: after the origin, each model feeds its own previous predictions into later lag features. It never receives actual future target values. Scaling is fitted from the training history at each origin. Missing target periods are not imputed.
+
+Metrics include MAE, RMSE, WAPE, sMAPE and MASE; R² is supplementary. Reports contain station/fold metrics, median and interquartile range across station-fold results, actual and predicted values, common scored-target counts, train/test dates, fit/inference times and SARIMAX failures. Results should be compared within frequency, not by directly ranking daily MAE against monthly MAE.
+
+See [MODEL_VALIDATION_PROTOCOL.md](MODEL_VALIDATION_PROTOCOL.md) for the full validation and leakage-control protocol.
+
+### Run the benchmark locally
 
 Python 3.11+ is recommended.
 
 ```bash
-pip install -r requirements.txt
-python scripts/coverage_audit.py
+pip install -r requirements.txt -r requirements-models.txt
+python -m pytest -q
+python scripts/model_benchmark.py
 ```
 
-All audits require a private personal key from [XKDR signup](https://airquality.xkdr.org/signup). The public demo key is intentionally not used by the project scripts, to prevent silently auditing only its restricted 2024 data. Set:
+The benchmark uses the committed raw-validated panels; it does not call the XKDR API and does not need the API key.
+
+Outputs:
+- `reports/forecast_predictions.csv`
+- `reports/forecast_station_metrics.csv`
+- `reports/forecast_metric_summary.csv`
+- `reports/forecast_backtest_folds.csv`
+- `reports/forecast_benchmark_summary.json`
+
+The current benchmark workflow is defined in `.github/workflows/model-benchmark.yml`. Forecast accuracy is not reported as established until this workflow completes and its validation and final-test reports have been reviewed.
+
+## Reproducing the data audit
+
+Install base requirements and set a private XKDR API key:
 
 **PowerShell**
 ```powershell
+pip install -r requirements.txt
 $env:AQI_API_KEY = "your_key_here"
-$env:AUDIT_START = "2022-01-01"
-$env:AUDIT_END = "2025-09-30"
-python scripts/coverage_audit.py
+python scripts/frequency_audit.py
+python scripts/frequency_raw_audit.py
 ```
 
-Do not commit your personal API key. In GitHub Actions, add it under **Settings → Secrets and variables → Actions → New repository secret** with the name `AQI_API_KEY`.
+Do not commit the key. In GitHub, store it only as the repository Actions secret named `AQI_API_KEY`. The audit workflows read the secret automatically. The deployed Streamlit app can consume the committed model-panel CSVs and does not need the private key.
 
-For a multi-year coverage audit, set repository variables `AUDIT_START` and `AUDIT_END`. For the frequency-balanced audit, the workflow evaluates fixed daily, weekly and monthly history windows ending at the last complete published month. Then open **Actions → AirPulseIndia frequency-balanced audit → Run workflow**. The workflow reads the private secret automatically.
-
-The script splits measurement requests by calendar year and stops if any response is truncated. It does not fill missing readings or silently repair records.
-
-### Coverage bands
-
-The first-pass thresholds are intentionally explicit and can be reviewed with the project guide:
-
-- **Strong:** at least 80% estimated hourly coverage across the full audit window and at least 10/12 of included months with at least 80% coverage.
-- **Usable:** at least 65% estimated hourly coverage and at least 9/12 of included months with at least 60% coverage.
-- **Weak:** below the usable threshold.
-
-For multi-year windows, the monthly counts are scaled proportionally to the number of included months. The station file distinguishes `audit_window_coverage_pct` (pooled over the entire selected period) from year-specific coverage and `minimum_annual_coverage_pct` (the weakest calendar year). For candidate selection, we additionally require at least three years meeting the strong annual threshold and a minimum annual coverage of 80%.
-
-These are screening thresholds, not proof that the data are unbiased or suitable for health decisions. The final modelling panel will also be checked for long gaps, timestamp duplicates, outliers, station changes and consistent pollutant reporting.
-
-### Outputs
-
-The basic monthly-count coverage audit writes to `reports/`:
-
-- `station_coverage.csv` — station-wise completeness and geographic metadata
-- `state_summary.csv` — station counts by state and quality band
-- `city_summary.csv` — station counts by city and quality band
-- `coverage_summary.json` — source metadata, audit period and overall results
-- `coverage_summary.md` — readable summary for project review
-
-### Data source and attribution
+## Data source and attribution
 
 Patnaik, A. (2026). *India Air Quality Database*. XKDR Forum. https://doi.org/10.5281/zenodo.24869180
 
-Underlying sources: Central Pollution Control Board (CAAQM) and, where separately identified, the US Department of State via AirNow. This first audit filters to CPCB CAAQM stations for consistency. The compilation is released under CC BY 4.0; cite XKDR Forum and the source monitoring network.
+Underlying monitoring network for this project: **Central Pollution Control Board (CPCB), Continuous Ambient Air Quality Monitoring (CAAQM)**. The XKDR compilation is released under **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Cite the database and CPCB CAAQM, link the licence and identify the project's aggregations/processing. Do not imply XKDR or CPCB endorses AirPulseIndia.
 
-The source publishes readings as received and does not perform gap filling, outlier removal or calibration. It is not validated for regulatory, legal or health decisions.
+The XKDR source publishes readings as received and does not independently calibrate monitors. The data are not certified for regulatory, legal or health decisions.
 
-## Frequency-balanced coverage audit
+See [DATA_SOURCES.md](DATA_SOURCES.md) for attribution, licence and credential-handling details.
 
-Run `python scripts/frequency_audit.py` after setting `AQI_API_KEY`. This fetches daily PM2.5 aggregates for CPCB stations in quarter-sized date requests and compares daily, weekly and monthly candidate series over multiple history windows (3, 5, 7, 9 and 11 years). Weekly values are derived by AirPulseIndia from daily aggregates; weekly is not a native API aggregation frequency. Outputs include station-, city- and state-level frequency scores. The screening rules are published in `reports/frequency_audit_summary.md`.
+## Streamlit status
 
-A station passing aggregate screening is only a candidate. Before modelling, selected stations must also pass raw timestamp uniqueness, timestamp alignment, value and gap checks. The aggregate API does not expose enough detail to test these conditions.
-
-## Project scope after the audit
-
-Proceed only if the data support a geographically broad and sufficiently complete panel. The intended forecasting comparison is a small, explainable set of statistical, machine-learning and deep-learning approaches on one target: PM2.5. All models will use chronological rolling-origin evaluation, with transformations fitted only on each training window.
-
-
-## Streamlit-ready daily panel
-
-The raw hourly audit is strict by design. The app should initially use the daily PM2.5 panel, not raw hourly rows.
-
-- `data/daily_pm25_app_panel.csv` — curated daily panel containing only stations that pass the daily completeness checks. It retains blank days rather than imputing them.
-- `reports/app_ready_stations.csv` — exact station shortlist and quality metrics.
-- `data/daily_pm25_panel.csv` — full 16-station diagnostic panel, including stations marked for review.
-
-Daily means are calculated only when at least 18 of 24 hourly readings are valid. The daily station screen requires at least 90% eligible days in each year and no run of more than 7 ineligible days, with no duplicate timestamps, off-hour timestamps, invalid or negative values. The app-ready list currently contains six stations across Delhi, West Bengal, Bihar, Telangana and Uttar Pradesh (five cities).
-
-For Streamlit Community Cloud, the app can read the curated CSV from the repository's raw GitHub URL. The app does not need the XKDR API key to read this committed panel. The private API key remains a GitHub Actions secret used by the audit and refresh workflows only.
-
-See [DATA_SOURCES.md](DATA_SOURCES.md) for the full academic citation, underlying monitoring-network credit, CC BY 4.0 licence and credential-handling rules.
+The data and model benchmark layers are being established before deploying the app. The intended Streamlit interface will let users select a frequency, city/station and forecast horizon, then inspect forecasts and the statistical/ML/DL comparison. Deployment should use the validated committed panels and published benchmark results; it should not contain or request the private XKDR API key.
