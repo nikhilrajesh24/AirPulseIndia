@@ -210,22 +210,34 @@ def score_station_frequency(
 
     elif frequency == "weekly":
         frame["week_start"] = frame["date"] - pd.to_timedelta(frame["date"].dt.weekday, unit="D")
-        week_starts = sorted(
-            week for week in frame["week_start"].drop_duplicates()
-            if week >= pd.Timestamp(start) and week + pd.Timedelta(days=6) <= pd.Timestamp(end)
+        first_full_week = pd.Timestamp(start) + pd.Timedelta(
+            days=(7 - pd.Timestamp(start).weekday()) % 7
         )
-        weekly_rows = []
-        for week in week_starts:
-            part = frame[(frame["week_start"] == week) & frame["daily_valid"]]
-            valid_days = int(len(part))
-            total_n = float(part["n"].sum())
-            mean = (
-                float((part["mean"] * part["n"]).sum() / total_n)
-                if total_n > 0 else float("nan")
+        last_full_week = pd.Timestamp(end) - pd.Timedelta(days=6)
+        if first_full_week <= last_full_week:
+            week_starts = pd.date_range(first_full_week, last_full_week, freq="7D")
+        else:
+            week_starts = pd.DatetimeIndex([])
+        weekly_source = frame.assign(
+            valid_day=frame["daily_valid"].astype(int),
+            valid_n=frame["n"].where(frame["daily_valid"], 0.0),
+            weighted_value=(frame["mean"] * frame["n"]).where(frame["daily_valid"], 0.0),
+        )
+        weekly_stats = (
+            weekly_source.groupby("week_start", as_index=False)
+            .agg(
+                valid_days=("valid_day", "sum"),
+                n=("valid_n", "sum"),
+                weighted_value=("weighted_value", "sum"),
             )
-            weekly_rows.append({"period_start": week, "valid": valid_days >= 5,
-                                "valid_days": valid_days, "n": total_n, "mean": mean})
-        weekly = pd.DataFrame(weekly_rows)
+        )
+        weekly = pd.DataFrame({"period_start": week_starts}).merge(
+            weekly_stats, left_on="period_start", right_on="week_start", how="left"
+        )
+        weekly["valid_days"] = weekly["valid_days"].fillna(0).astype(int)
+        weekly["n"] = weekly["n"].fillna(0.0)
+        weekly["valid"] = weekly["valid_days"] >= 5
+        weekly["mean"] = weekly["weighted_value"] / weekly["n"].replace(0, float("nan"))
         valid = weekly["valid"].tolist() if len(weekly) else []
         coverage = float(weekly["valid"].mean()) if len(weekly) else 0.0
         annual_min = _annual_minimum(weekly, "period_start", "valid", start, end) if len(weekly) else 0.0
@@ -240,20 +252,20 @@ def score_station_frequency(
 
     else:
         frame["month"] = frame["date"].dt.to_period("M")
-        monthly = (
-            frame.groupby("month", as_index=False)
-            .agg(n=("n", "sum"), weighted_value=("mean", lambda x: 0.0))
+        # Recombine daily means with hourly counts to obtain observation-weighted
+        # monthly means without rescanning the daily records month by month.
+        weighted = frame.assign(
+            weighted_value=frame["mean"] * frame["n"]
+        ).groupby("month", as_index=False).agg(
+            n=("n", "sum"), weighted_value=("weighted_value", "sum")
         )
-        # Compute exact observation-weighted monthly mean from the daily aggregates.
-        weighted = frame.assign(weighted_value=frame["mean"] * frame["n"]).groupby(
-            "month", as_index=False
-        ).agg(n=("n", "sum"), weighted_value=("weighted_value", "sum"))
-        monthly = monthly.drop(columns=["n"]).merge(weighted, on="month", how="right")
+        month_range = pd.period_range(start=start.isoformat()[:7], end=end.isoformat()[:7], freq="M")
+        monthly = pd.DataFrame({"month": month_range}).merge(
+            weighted, on="month", how="left"
+        )
         monthly["period_start"] = monthly["month"].dt.to_timestamp()
         monthly["expected_hours"] = monthly["month"].apply(lambda p: p.days_in_month * 24)
         monthly["valid"] = monthly["n"] >= 0.80 * monthly["expected_hours"]
-        month_range = pd.period_range(start=start.isoformat()[:7], end=end.isoformat()[:7], freq="M")
-        monthly = pd.DataFrame({"month": month_range}).merge(monthly, on="month", how="left")
         monthly["valid"] = monthly["valid"].fillna(False).astype(bool)
         monthly["period_start"] = monthly["month"].dt.to_timestamp()
         valid = monthly["valid"].tolist()
