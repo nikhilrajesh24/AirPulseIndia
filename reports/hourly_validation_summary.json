@@ -3,7 +3,7 @@
   "network": "cpcb_caaqm",
   "parameter": "PM2.5",
   "audit_start": "2022-01-01",
-  "audit_end": "2025-09-30",
+  "audit_end": "2026-11-08",
   "station_count": 16,
   "cities": [
     "Bengaluru",
@@ -30,37 +30,35 @@
     "PASS": 1
   },
   "daily_validation_statuses": {
-    "REVIEW": 10,
-    "PASS": 6
+    "REVIEW": 11,
+    "PASS": 5
   },
-  "stations_meeting_daily_validation": 6,
+  "stations_meeting_daily_validation": 5,
   "daily_hours_required_per_day": 18,
   "daily_validation_rules": "Each year >=90% of days have >=18 valid hourly readings; no run of missing/ineligible days >7; no duplicates, off-hour timestamps, invalid/negative values or wrong station/parameter rows.",
-  "stations_meeting_yearly_coverage_rule": 13,
+  "stations_meeting_yearly_coverage_rule": 12,
   "stations_with_zero_duplicate_rows": 16,
   "stations_with_no_off_hour_timestamps": 16,
   "stations_with_no_negative_values": 16,
-  "max_consecutive_missing_hours_over_all_stations": 814,
-  "api_requests": 4,
+  "max_consecutive_missing_hours_over_all_stations": 1281,
+  "api_requests": 5,
   "api_truncated_responses": 0,
   "daily_panel_path": "data/daily_pm25_panel.csv",
-  "daily_panel_rows": 21904,
-  "daily_panel_eligible_rows": 20656,
+  "daily_panel_rows": 28368,
+  "daily_panel_eligible_rows": 26544,
   "streamlit_panel_path": "data/daily_pm25_app_panel.csv",
-  "streamlit_panel_rows": 8214,
-  "streamlit_ready_stations": 6,
+  "streamlit_panel_rows": 8865,
+  "streamlit_ready_stations": 5,
   "streamlit_ready_cities": [
     "Delhi",
     "Hyderabad",
     "Kolkata",
-    "Patna",
-    "Varanasi"
+    "Patna"
   ],
   "streamlit_ready_states": [
     "Bihar",
     "Delhi",
     "Telangana",
-    "Uttar Pradesh",
     "West Bengal"
   ],
   "caveat": "The API reports raw source readings without calibration, gap filling or outlier removal. This validation checks timestamp structure, duplicates, missingness and suspicious values; it cannot independently establish sensor calibration or measurement accuracy."
