@@ -1193,30 +1193,70 @@ def methodology() -> None:
         "the histories of all stations in the same time-scale group."
     )
 
-    st.subheader("4. How do we check the models on data they haven't seen?")
+    st.subheader("4. How do we test the forecasts?")
+
     st.write(
-        "We keep dates in order. We don't randomly mix older and newer readings, "
-        "because that could let future information leak into training."
+        "We test the models as if we were standing in the past. At each point, "
+        "a model gets only the readings that would have been available then. It "
+        "forecasts the next block, and we compare those estimates with the readings "
+        "that were actually recorded."
     )
     steps = st.columns(3)
     with steps[0]:
-        st.metric("First 65%", "Training")
-        st.caption("The models use this first part of the timeline to learn patterns.")
+        st.metric("First 65%", "Learn")
+        st.caption("The models learn from this earliest part of the timeline.")
     with steps[1]:
-        st.metric("Next 20%", "Validation")
-        st.caption("We split this next section into five forecast rounds.")
+        st.metric("Next 20%", "5 validation rounds")
+        st.caption(
+            "We forecast five blocks in order. Before each new round, we add the "
+            "readings that would by then have become available."
+        )
     with steps[2]:
-        st.metric("Final 15%", "Final test")
-        st.caption("We keep this final part untouched until we've finished comparing the models.")
+        st.metric("Last 15%", "Final check")
+        st.caption(
+            "We make one last forecast on this later period. We do not use it to "
+            "change the model settings or choose a winner."
+        )
+
     st.write(
-        "At each validation round, a model can only use information that would have "
-        "been available at that point in time. We add more history as we move through "
-        "the rounds. The final test comes afterwards and is kept out of model selection."
+        "In the first round, the models learn from the first 65% of the timeline "
+        "and forecast the next block. In the second round, they can also use the "
+        "actual readings from the first block before forecasting the next one. "
+        "We repeat this until all five validation blocks have been tested. The "
+        "training history gets longer each time."
     )
     st.write(
-        "Each model predicts several periods ahead in one go. After its first prediction, "
-        "it uses that prediction to help make the next one. It never uses the actual "
-        "future readings while making the forecast."
+        "Each model forecasts the whole block in one go. After its first prediction, "
+        "it uses its own earlier predictions to make the next one — never the actual "
+        "readings from later in that block."
+    )
+    st.write(
+        "After validation, we train the models again using all readings from before "
+        "the final 15% and forecast that last block. We keep this period separate "
+        "so its results can act as a final check, not as a way to adjust the models."
+    )
+
+    with st.expander("How do we make sure the comparison is fair?"):
+        st.write(
+            "For a given station and forecast round, all five methods are scored on "
+            "exactly the same dates. A date counts only when the actual PM2.5 reading "
+            "is available and every method has produced a valid forecast."
+        )
+        st.write(
+            "If one method cannot produce a forecast for a station and round, we leave "
+            "that whole comparison out for all five methods. We still record the failure. "
+            "This means no method gets an easier set of dates just because another method "
+            "could not make a prediction."
+        )
+        st.write(
+            "We calculate the errors for each station and round first. Then we summarise "
+            "the results using the median (the middle score) and the middle 50% of scores. "
+            "This shows both the typical result and how much performance varies across "
+            "stations and forecast rounds."
+        )
+    st.caption(
+        "Daily, weekly and monthly forecasts are compared separately. Their errors "
+        "refer to different lengths of time, so we do not rank them against one another."
     )
 
     st.subheader("5. How do we decide which forecasts are more accurate?")
