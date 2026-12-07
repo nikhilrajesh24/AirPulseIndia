@@ -1,134 +1,157 @@
-# Forecast-model validation protocol
+# How AirPulse India tests its forecasts
 
-This protocol governs the statistical, machine-learning and deep-learning comparison in AirPulseIndia. Model quality is established using held-out forecasts, not training fit.
+## The idea in one minute
 
-## 1. Forecast targets
+We want to know whether a model can forecast PM2.5 readings it has not seen. The fairest way to find out is to **go back to an earlier point in time, give the model only the readings it would have had then, ask it to forecast the next block, and compare its estimates with the readings that were actually recorded**.
 
-The target is station-level PM2.5 concentration in µg/m³ at one of three frequencies:
+We repeat this at five points in the timeline. After that, we run one final check on a later period that was not used to compare or choose the models.
 
-- **Daily:** calendar-day mean; each forecast output is one calendar day.
-- **Weekly:** Monday-to-Sunday mean; a week is eligible when at least five of its seven daily means are eligible.
-- **Monthly:** calendar-month mean; a month is eligible when at least 80% of expected hourly observations are present.
+| Part of the timeline | What happens |
+|---|---|
+| First 65% — training | The models learn from this earlier history. |
+| Next 20% — validation | We run five forecast rounds, moving forward through time. |
+| Last 15% — final test | We make one last set of forecasts on this later period. We do not use its results to change the models. |
 
-At each validation or test origin, the models forecast the entire next block recursively, producing one output per target period. Later outputs within that block use the model's own earlier predictions as lag inputs; they do not use newly observed actual values from within the block.
+The split is based on calendar periods, separately for daily, weekly and monthly data. We keep the dates in order; we never shuffle old and new readings together.
 
-Daily values are computed from raw hourly readings only when a day has at least 18 valid hourly observations. Weekly values are observation-count-weighted aggregations of eligible daily values. Monthly means are observation-count-weighted aggregations of raw hourly values. The source data are CPCB CAAQM records obtained through the XKDR India Air Quality Database.
+## 1. What happens in the five validation rounds?
 
-The three frequencies are different forecasting tasks. Their error magnitudes are compared within frequency, not ranked directly against one another.
+Think of each round as a small rehearsal of how forecasting would work in real life.
 
-## 2. Candidate data and eligible target periods
+1. **Round 1:** train on the first 65% of the timeline, then forecast the next block.
+2. **Round 2:** add the actual readings that have now become available, retrain, and forecast the next block.
+3. **Rounds 3, 4 and 5:** repeat the same process. The training history gets longer each time, and the model forecasts a new block it has not seen.
 
-The model panels have been generated only from the balanced candidate stations that passed:
-- aggregate-frequency completeness screening,
-- raw timestamp uniqueness and on-hour checks,
-- valid numeric, finite, non-negative reading checks,
-- station and parameter identity checks,
-- consistent measurement units, and
-- their own frequency-specific completeness, annual coverage and maximum missing-run rules.
+The five blocks together make up the next 20% of the timeline. They are consecutive and do not overlap. Each block is made as equal in length as the calendar allows.
 
-There are currently three independent panels:
-- Daily: 32 stations, 32 cities, 15 states/UTs; Jan 2024–Oct 2026.
-- Weekly: 25 stations, 25 cities, 12 states/UTs; Jan 2022–Oct 2026.
-- Monthly: 23 stations, 23 cities, 11 states/UTs; Jan 2020–Oct 2026.
+This is called an *expanding-window test*: the model gets more past information as time moves forward. It is a better match for real forecasting than randomly splitting the data, because a real model cannot learn from tomorrow's readings today.
 
-A panel row with `eligible=False` has no target value. It stays missing; it is not interpolated, carried forward or treated as actual ground truth. The panels have a regular expected calendar grid, so each fold uses identical calendar cut-offs for all stations in that frequency.
+**A simple illustration (not the project's actual dates):** imagine a dataset with 1,000 daily periods. The first 650 periods are used for initial training. The next 200 are split into five blocks of about 40 days each. The final 150 periods are kept for the last test.
 
-Raw structural checks do not prove that an instrument is calibrated or that readings are equivalent to reference-monitor ground truth. The source publishes values as received.
+### What happens in the final test?
 
-## 3. Chronological validation design
+Once the validation rounds are complete, we train each model again using all readings available before the final 15% begins. We then forecast that entire last block.
 
-No random train/test split is used.
+The final test is kept separate from model comparison and tuning. Its purpose is to check whether the methods' performance on a later, unseen period is broadly consistent with what we saw during validation.
 
-For each frequency, the benchmark currently uses:
-- first 65% of the calendar periods as the initial training window,
-- the next 20% as five consecutive, non-overlapping expanding-window validation forecast blocks, and
-- the final 15% as an untouched chronological test block.
+## 2. How do we stop future information from sneaking in?
 
-The validation forecast origins expand through time. At every origin, all model families are fitted using only data available at or before that origin. The final test is run after the validation backtest using the full pre-test history. Model specifications are fixed before evaluating the final test; no final-test data are used for model selection.
+A forecast is only a fair test when the model does not get clues from the future. We apply the following rules:
 
-Approximate block sizes are determined from each panel's calendar length:
-- Daily: about 41 days per validation block and about 155 days in the final test.
-- Weekly: about 10 weeks per validation block and about 38 weeks in the final test.
-- Monthly: about 3 months per validation block and about 12 months in the final test.
+- **Dates stay in order.** Each round uses only readings dated on or before that round's forecast start.
+- **Forecasts are made in one block.** A model predicts every period in the block. For the second and later steps, it uses its own earlier predictions as inputs — never the actual readings from later in that block.
+- **Missing readings stay missing.** We do not fill a gap with an invented value, carry an old value forward, or treat a missing period as ground truth.
+- **Scaling uses training data only.** The mean and standard deviation used to scale a station's readings are calculated from the history available before that forecast round.
+- **Only known calendar information is added.** The models can use the time of year (such as the day of the year, week of the year or month). They do not receive future weather, traffic or emissions data.
+- **The final test stays out of model decisions.** Its readings do not affect model settings, scaling or training before the final forecast is made.
 
-The exact train and forecast start/end dates, calendar periods, eligible targets, common scored targets and model failures are saved in `reports/forecast_backtest_folds.csv`.
+The models use fixed settings in this benchmark; we do not run a large hyperparameter search and keep changing settings until one method looks best. Should we tune models in a later version, that work must use validation data only. The final test must remain untouched until the end.
 
-## 4. Identical evaluation samples
+## 3. What data are the models tested on?
 
-Within a station, frequency, fold and segment:
-- All models receive the same historical target series and the same forecast origin.
-- All models forecast the same calendar block.
-- A target period is scored only when the actual PM2.5 value is eligible and every model in the comparison has produced a finite forecast for that target period.
-- The identical common target mask is used for every model's metrics in that station/fold comparison.
-- If a model fails for a station/fold, the failure is reported. The benchmark does not score the other models on an easier, larger target set for that comparison.
+We run three separate forecasting exercises:
 
-Metrics are computed separately by station and fold, then summarised as the median and interquartile range across station-fold results. The number of stations, station-fold records and total scored target points are reported. Aggregated medians are not a substitute for examining station-level variation.
+| Forecast type | What one forecast period represents | Stations | Cities | States / UTs | Available period |
+|---|---|---:|---:|---:|---|
+| Daily | One calendar-day average | 32 | 32 | 15 | Jan 2024 – Oct 2026 |
+| Weekly | One Monday-to-Sunday average | 25 | 25 | 12 | Jan 2022 – Oct 2026 |
+| Monthly | One calendar-month average | 23 | 23 | 11 | Jan 2020 – Oct 2026 |
 
-## 5. Models in the current benchmark
+The station lists differ because not every station has enough complete readings at every time scale. Each frequency has its own panel of stations that passed the data checks. Within a frequency, the stations share the same calendar grid, so every station is tested over the same date ranges.
 
-Five approaches are benchmarked within each frequency.
+Before a reading enters a panel, we check that timestamps are unique and fall on the hour, readings are numeric and non-negative, and the station, pollutant and measurement unit are consistent. We also check data coverage, missing periods and long gaps.
 
-**Statistical**
-1. Seasonal naive: repeats the value from the matching seasonal period (7 daily periods, 52 weekly periods or 12 monthly periods), using recursive seasonal predictions when the forecast block extends beyond the available seasonal history.
-2. Last-value naive: repeats the most recent observed training value.
-3. SARIMAX: a station-specific SARIMAX model with order (1,0,1), seasonal order (1,0,0,s), and seasonal period s equal to 7, 52 or 12 for daily, weekly or monthly data respectively. It is fitted separately for each station and fold. No future exogenous variables are used.
+A period that does not meet the coverage rule is left blank:
 
-**Machine learning**
-4. HistGradientBoosting: one panel-global model per frequency and fold, trained on pooled candidate-station histories. Features contain the most recent 28 daily, 13 weekly or 12 monthly observed target values, their elapsed-period ages, known calendar-season sine/cosine terms and a one-hot station identifier.
+- A **daily** average needs at least 18 valid hourly readings.
+- A **weekly** average needs at least five eligible daily averages out of seven.
+- A **monthly** average needs at least 80% of the expected hourly readings.
 
-**Deep learning**
-5. LSTM_Global: one panel-global LSTM per frequency and fold, trained on the same pooled station histories and the same lag, elapsed-period, calendar and station identity information. The LSTM is a small recurrent network (16 units) with dropout and a dense output layer.
+Weekly and monthly averages are weighted by the number of source observations behind them. We do not fill periods that fail these checks.
 
-The SARIMAX model is station-specific, whereas the ML and LSTM models are global across stations within a frequency. This is an explicit model-design difference: the global models can learn shared patterns across stations, while SARIMAX estimates each station's time-series dynamics independently. All approaches are still compared on exactly the same station/frequency/fold target dates. This distinction must accompany any interpretation of the results.
+These checks help identify incomplete or inconsistent records. They do not independently prove that a monitoring instrument has been calibrated.
 
-All models produce recursive multi-step forecasts within each validation or final-test block. After the forecast origin, each model uses its own previous predictions as lagged inputs. Actual future values are not fed into later forecast steps.
+## 4. Which forecasting methods are compared?
 
-The current run uses predeclared model settings rather than tuning a large hyperparameter grid. This keeps the first comparison reproducible and avoids using validation results to repeatedly search until one model appears best. Any subsequent tuning must be confined to validation folds and the final-test period must remain untouched.
+The same five methods are tested at each time scale.
 
-## 6. Leakage controls
+| Method | What it does |
+|---|---|
+| **Seasonal pattern** | Uses the reading from the matching point in the previous cycle — seven days, 52 weeks or 12 months earlier. |
+| **Last observed value** | Repeats the latest available reading as the forecast. This is a simple reference point. |
+| **SARIMAX (statistical)** | Finds patterns in one station's own history. A separate SARIMAX model is fitted for each station. |
+| **Gradient boosting (machine learning)** | Learns from recent readings, gaps in the history, calendar patterns and station identity. One model learns from all stations in that frequency group. |
+| **LSTM (deep learning)** | Uses a small neural network to learn patterns in sequences of readings. Like gradient boosting, it learns from all stations in that frequency group. |
 
-- Station-specific mean and standard deviation are calculated from that station's training portion only, separately at each forecast origin.
-- Histories and lag sequences contain only observed values before an origin; missing target periods are not filled.
-- During recursive forecast blocks, each model appends only its own predictions, never actual future target values.
-- Calendar features are known in advance and are limited to seasonal position (day of year, ISO week or month).
-- Station identity is known at forecast time.
-- No future exogenous variables are used.
-- Final-test outcomes do not affect model specification, scaling, feature construction or fitted parameters.
+There is one important difference to keep in mind: **SARIMAX is fitted separately for each station, while gradient boosting and LSTM learn across the stations in the same frequency group.** This is a deliberate difference in how the models are built. It does not change which dates they are scored on.
 
-## 7. Metrics
+The machine-learning model uses the most recent 28 daily, 13 weekly or 12 monthly values. The LSTM uses the same history lengths. Both also use elapsed-time information, calendar-season features and a one-hot station identifier.
 
-The benchmark reports the following for every station/fold/model, on the common observed target dates:
+The SARIMAX settings are fixed at order (1,0,1), with a seasonal AR term and a seasonal period of 7, 52 or 12. The LSTM has 16 recurrent units, dropout of 0.10, and is trained for 15 epochs. Gradient boosting uses a fixed learning rate of 0.05 and 100 boosting iterations. The simple reference methods do not need model fitting.
 
-- **MAE (µg/m³):** mean absolute error.
-- **RMSE (µg/m³):** root mean squared error, penalising large misses.
-- **WAPE (%):** total absolute error divided by total absolute actual concentration.
-- **sMAPE (%):** symmetric percentage error, with a small denominator safeguard.
-- **MASE:** MAE divided by a seasonal-naive scale computed from that fold's training history only.
-- **R²:** supplementary goodness-of-fit measure, never the only selection criterion.
+All five methods forecast the full block recursively: once the forecast starts, each method uses its own earlier predictions to produce later ones.
 
-Ordinary MAPE is intentionally not used as a headline metric because zero or near-zero concentrations make it unstable. The report includes median, 25th percentile and 75th percentile across station-fold metrics, plus counts of stations, station-fold records and scored target points.
+## 5. How do we make the comparison fair?
 
-Fit and inference times are recorded separately for SARIMAX, HistGradientBoosting and LSTM. Global-model fit time is repeated alongside the station-fold diagnostics for traceability; it must not be summed across stations as though the global model were re-trained separately for each station.
+For a given station and forecast round, all five methods are judged on **exactly the same dates**. A date is included only when:
 
-## 8. Reporting and interpretation
+1. the actual PM2.5 reading is available and passed the data checks; and
+2. every method has produced a valid forecast for that date.
 
-The main outputs are:
-- `reports/forecast_predictions.csv`: actuals and model predictions by station, fold, segment and target period.
-- `reports/forecast_station_metrics.csv`: station/fold/model metric values.
-- `reports/forecast_metric_summary.csv`: median and interquartile range by frequency, segment and model.
-- `reports/forecast_backtest_folds.csv`: time boundaries, eligible and common target counts, fit/inference times and SARIMAX failure details.
-- `reports/forecast_benchmark_summary.json`: run configuration, panel sizes, model definitions and summary metadata.
+This matters. We do not let one model look better simply because it was scored on easier dates.
 
-Model comparisons are performed within a frequency first. A daily MAE must not be compared directly with a monthly MAE as if it reflected only model quality. Any claim that ML or DL outperforms statistical methods must be supported by validation results and then confirmed on the untouched final test, across multiple stations rather than a single best-performing city.
+If a method cannot produce a valid forecast for a station and round — for example, if SARIMAX cannot be fitted — we leave that whole station-and-round comparison out for all five methods. The failure is still recorded in the benchmark reports. This can reduce the number of results, but it keeps the comparison like-for-like.
 
-## 9. Attribution and limitations
+We first calculate each error measure for each station and round. We then summarise those results across stations and rounds using:
 
-Citation:
+- **Median:** the middle result. Half the station-round results are lower and half are higher.
+- **Middle 50% (25th to 75th percentile):** the range containing the middle half of the results. This shows whether a method performs fairly consistently or varies a lot between stations and rounds.
+
+We also report how many stations, station-round results and individual forecast periods contributed to the scores. A national summary should not hide the fact that a method may work well in one place and less well in another.
+
+## 6. What do the error measures mean?
+
+All measures are calculated using the same dates for all five methods within a station and round.
+
+| Measure | In everyday language | Better result |
+|---|---|---|
+| **MAE** | The average size of the miss, in µg/m³. For example, an MAE of 5 means the forecast is off by 5 µg/m³ on average. | Lower |
+| **RMSE** | Similar to MAE, but gives extra weight to larger misses. | Lower |
+| **WAPE** | Total forecast error expressed as a share of the total actual PM2.5 readings. | Lower |
+| **sMAPE** | Forecast error expressed as a percentage, using a balanced calculation for actual and predicted values. | Lower |
+| **MASE** | MAE compared with a simple seasonal reference calculated from the training history. Below 1 means the model beats that reference on this measure. | Lower |
+| **R²** | A supporting measure of how well forecasts track variation in the actual readings. It is not used on its own to choose a winner. | Usually higher |
+
+We do not use ordinary MAPE as a headline measure because zero or near-zero readings can make it unstable.
+
+Daily, weekly and monthly results are compared separately. A daily error should not be ranked directly against a monthly error: they refer to different lengths of time and different target averages.
+
+## 7. Where can I check the results?
+
+The benchmark writes its results to the reports folder:
+
+| File | What it contains |
+|---|---|
+| forecast_predictions.csv | Actual readings and forecasts by station, round and date. |
+| forecast_station_metrics.csv | Error measures for each station, round and method. |
+| forecast_metric_summary.csv | Median and middle-50% range for each method, frequency and test segment. |
+| forecast_backtest_folds.csv | Training dates, forecast dates, counts of usable targets, run times and SARIMAX failures. |
+| forecast_benchmark_summary.json | Benchmark settings, station coverage, model descriptions and run summary. |
+
+The exact date boundaries and the number of usable target periods are recorded in forecast_backtest_folds.csv. This lets you check what history each round used and what dates were actually scored.
+
+## 8. What this test can — and cannot — tell us
+
+This benchmark tells us how closely each method predicted later CPCB source readings using the information available before those readings were recorded. It does not prove that the source monitors are independently calibrated, and it does not explain why PM2.5 rose or fell.
+
+The current models use past PM2.5 readings and calendar patterns. They do not use forecasts of weather, traffic, emissions, policy changes or local events. These factors can affect actual pollution levels and may cause forecasts to miss sudden changes.
+
+AirPulse India is an academic forecasting and model-comparison project. It is not a regulatory monitoring system, an official air-quality assessment or health advice.
+
+## Data source and acknowledgement
 
 Patnaik, A. (2026). *India Air Quality Database*. XKDR Forum. https://doi.org/10.5281/zenodo.24869180
 
 Underlying monitoring network: Central Pollution Control Board (CPCB), Continuous Ambient Air Quality Monitoring (CAAQM). Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
 
-The private `AQI_API_KEY` is an access credential, not a citation. It is stored as a GitHub Actions secret and is neither required for the committed-panel benchmark nor included in source code, outputs or reports.
-
-Completeness, timestamp integrity and predictive performance against held-out source observations do not establish independent sensor calibration. AirPulseIndia is an academic forecasting and model-comparison project, not a regulatory or health-monitoring authority.
+The XKDR compilation is released under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/). AirPulse India processes and aggregates the source data. XKDR Forum and CPCB do not endorse this project.
