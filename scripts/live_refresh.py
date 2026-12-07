@@ -355,12 +355,15 @@ def run_refresh(today: date | None = None) -> dict[str, Any]:
             station_raw, problem = clean_station_readings(raw, station_id)
             if problem:
                 rejected[station_id] = problem
+            elif station_raw.empty:
+                # Do not erase a station's last good overlap when the source returns
+                # no rows for it. New calendar periods will still be added as blank.
+                rejected[station_id] = "no observations returned in refresh window"
             else:
                 cleaned[station_id] = station_raw
-                if not station_raw.empty:
-                    observed_max = station_raw["collected_at"].max()
-                    if latest_source_timestamp is None or observed_max > latest_source_timestamp:
-                        latest_source_timestamp = observed_max
+                observed_max = station_raw["collected_at"].max()
+                if latest_source_timestamp is None or observed_max > latest_source_timestamp:
+                    latest_source_timestamp = observed_max
 
         if latest_source_timestamp is None and not any(not frame.empty for frame in cleaned.values()):
             update_details[frequency] = {
