@@ -124,7 +124,7 @@ def choose_station(frame: pd.DataFrame, key_prefix: str) -> tuple[str, str, str,
         for row in options.itertuples(index=False)
     }
     station_id = st.selectbox(
-        "Monitoring station",
+        "Choose a monitoring station",
         list(station_map),
         format_func=lambda sid: station_map[sid],
         key=f"{key_prefix}_station",
@@ -386,10 +386,10 @@ def comparison_interpretation(
     else:
         comparison = "Only one method has a score for these choices, so there is nothing to compare it with."
 
-    if scope_label == "All stations in this time scale":
+    if scope_label == "All stations in this group":
         location_text = f"across all {station_count} stations in this group"
-    elif scope_label.startswith("One station"):
-        station_name = scope_label.replace("One station", "").strip(" —-")
+    elif scope_label.startswith("A single station"):
+        station_name = scope_label.replace("A single station", "").strip(" —-")
         location_text = f"at {station_name}"
     else:
         location_text = f"across the stations in {scope_label}"
@@ -643,7 +643,7 @@ def overview() -> None:
     summary = pd.DataFrame([
         {
             "Time scale": frequency,
-            "Stations": info["stations"],
+            "Choose a stations": info["stations"],
             "Cities": info["cities"],
             "States / UTs": info["states"],
             "Averages that passed checks": f"{info['eligible']:,}",
@@ -738,7 +738,7 @@ def forecast_explorer() -> None:
         return
 
     st.caption(
-        f"Station: **{station['station_name'].iloc[0]}** · "
+        f"Choose a station: **{station['station_name'].iloc[0]}** · "
         f"latest period in the data: **{last_date:%d %b %Y}**"
     )
     st.info(
@@ -838,9 +838,9 @@ def forecast_explorer() -> None:
 
 def metric_label(metric: str) -> str:
     return {
-        "mae": "MAE – average size of the error (µg/m³)",
-        "rmse": "RMSE – penalises larger misses more (µg/m³)",
-        "smape_pct": "sMAPE – error expressed as a percentage (%)",
+        "mae": "MAE – average distance from the recorded value (µg/m³)",
+        "rmse": "RMSE – gives larger misses more weight (µg/m³)",
+        "smape_pct": "sMAPE – average percentage error",
     }[metric]
 
 
@@ -869,11 +869,11 @@ def model_comparison() -> None:
         "Choose a time scale", list(PANELS), key="comparison_frequency"
     )
     segment_choice = st.radio(
-        "Which results would you like to see?",
-        ["Validation backtest", "Final test"],
+        "Which results do you want to look at?",
+        ["Validation results", "Final test"],
         horizontal=True,
     )
-    segment = "validation" if segment_choice == "Validation backtest" else "final_test"
+    segment = "validation" if segment_choice == "Validation results" else "final_test"
     metric = st.selectbox(
         "How should we measure forecast errors?",
         ["mae", "rmse", "smape_pct"],
@@ -891,17 +891,17 @@ def model_comparison() -> None:
 
     scope = st.radio(
         "Which locations should we include?",
-        ["All stations in this time scale", "One city", "One station"],
+        ["All stations in this group", "One city", "A single station"],
         horizontal=True,
         key="comparison_scope",
     )
-    scope_label = "All stations in this time scale"
+    scope_label = "All stations in this group"
     if scope == "One city":
         city_options = sorted(selected_metrics["city"].dropna().unique().tolist())
         chosen_city = st.selectbox("City", city_options, key="comparison_city")
         selected_metrics = selected_metrics.loc[selected_metrics["city"] == chosen_city]
         scope_label = chosen_city
-    elif scope == "One station":
+    elif scope == "A single station":
         station_choices = (
             selected_metrics[["station_id", "station_name", "city"]]
             .drop_duplicates()
@@ -913,7 +913,7 @@ def model_comparison() -> None:
             for row in station_choices.itertuples(index=False)
         }
         selected_station = st.selectbox(
-            "Monitoring station",
+            "Choose a monitoring station",
             station_ids,
             format_func=lambda station_id: station_lookup[station_id],
             key="comparison_station",
@@ -921,7 +921,7 @@ def model_comparison() -> None:
         selected_metrics = selected_metrics.loc[
             selected_metrics["station_id"].astype(str) == selected_station
         ]
-        scope_label = f"One station — {station_lookup[selected_station]}"
+        scope_label = f"A single station — {station_lookup[selected_station]}"
 
     for column in ["mae", "rmse", "smape_pct", "n_targets"]:
         selected_metrics[column] = pd.to_numeric(selected_metrics[column], errors="coerce")
@@ -956,7 +956,7 @@ def model_comparison() -> None:
     view = view.sort_values(median_col, ascending=True).reset_index(drop=True)
     best_method = str(view.iloc[0]["Method"])
 
-    st.subheader("What these results tell us")
+    st.subheader("Here's what the results show")
     st.write(comparison_interpretation(
         view, metric, frequency, segment_choice, scope_label,
         int(selected_metrics["station_id"].nunique()),
@@ -972,7 +972,7 @@ def model_comparison() -> None:
             "arrayminus": (view[median_col] - view[q25_col]).clip(lower=0),
             "visible": True,
         },
-        hovertemplate="%{x}<br>Median score: %{y:.2f}<extra></extra>",
+        hovertemplate="%{x}<br>Median error: %{y:.2f}<extra></extra>",
     ))
     chart.update_layout(
         height=370,
@@ -987,12 +987,12 @@ def model_comparison() -> None:
         "Method", median_col, q25_col, q75_col,
         "stations", "station_fold_rows", "scored_target_points",
     ]].rename(columns={
-        median_col: "Median score",
-        q25_col: "25th percentile",
-        q75_col: "75th percentile",
-        "stations": "Stations included",
-        "station_fold_rows": "Station and forecast-round results",
-        "scored_target_points": "Scored target periods",
+        median_col: "Median error",
+        q25_col: "Lower end of the middle 50%",
+        q75_col: "Upper end of the middle 50%",
+        "stations": "Choose a stations included",
+        "station_fold_rows": "Scores by station and forecast round",
+        "scored_target_points": "Forecast periods scored",
     })
     st.dataframe(display.round(2), use_container_width=True, hide_index=True)
     st.caption(
@@ -1027,7 +1027,7 @@ def model_comparison() -> None:
             "Always compare methods within the same time scale."
         )
 
-    with st.expander("See how forecasts compared with readings at one station"):
+    with st.expander("See how the forecasts matched the readings at a station"):
         available_predictions = predictions.loc[
             (predictions["frequency"] == frequency_key)
             & (predictions["segment"] == segment)
@@ -1036,7 +1036,7 @@ def model_comparison() -> None:
             available_predictions = available_predictions.loc[
                 available_predictions["city"] == scope_label
             ]
-        elif scope == "One station":
+        elif scope == "A single station":
             available_predictions = available_predictions.loc[
                 available_predictions["station_id"].astype(str) == selected_station
             ]
@@ -1047,16 +1047,16 @@ def model_comparison() -> None:
             .sort_values(["city", "station_id"])
         )
         if station_choices.empty:
-            st.write("There aren't any station-level forecasts available for these choices.")
+            st.write("There aren't any station-level forecast results for these choices.")
         else:
-            if scope == "One station":
+            if scope == "A single station":
                 trace_station_id = selected_station
             else:
                 city_options = sorted(station_choices["city"].dropna().unique().tolist())
-                trace_city = st.selectbox("Choose a city", city_options, key="trace_city")
+                trace_city = st.selectbox("Choose a city to explore", city_options, key="trace_city")
                 station_in_city = station_choices.loc[station_choices["city"] == trace_city]
                 ids = station_in_city["station_id"].astype(str).tolist()
-                trace_station_id = st.selectbox("Station", ids, key="trace_station")
+                trace_station_id = st.selectbox("Choose a station", ids, key="trace_station")
 
             trace = available_predictions.loc[
                 available_predictions["station_id"].astype(str) == str(trace_station_id)
@@ -1065,7 +1065,7 @@ def model_comparison() -> None:
                 trace["target_date"] = pd.to_datetime(trace["target_date"])
                 folds = sorted(trace["fold"].dropna().astype(int).unique().tolist())
                 fold = st.selectbox(
-                    "Which forecast round?",
+                    "Which forecast round would you like to see?",
                     folds,
                     format_func=lambda value: (
                         "Final test period" if segment == "final_test"
@@ -1075,7 +1075,7 @@ def model_comparison() -> None:
                 )
                 trace = trace.loc[trace["fold"].astype(int) == fold]
                 chosen = st.multiselect(
-                    "Which methods should we show?",
+                    "Which methods do you want to see?",
                     options=list(MODEL_NAMES),
                     default=list(MODEL_NAMES),
                     format_func=lambda value: MODEL_NAMES[value],
@@ -1104,7 +1104,7 @@ def model_comparison() -> None:
                         )
                         trace_mae.append({
                             "Method": MODEL_NAMES[model],
-                            "MAE for this round": float(np.mean(error)),
+                            "Average error in this round": float(np.mean(error)),
                         })
                 fig.update_layout(
                     height=370, margin={"l": 5, "r": 5, "t": 10, "b": 5},
@@ -1114,24 +1114,24 @@ def model_comparison() -> None:
                 fig.update_yaxes(rangemode="tozero")
                 st.plotly_chart(fig, use_container_width=True)
                 if trace_mae:
-                    trace_scores = pd.DataFrame(trace_mae).sort_values("MAE for this round")
+                    trace_scores = pd.DataFrame(trace_mae).sort_values("Average error in this round")
                     lead = trace_scores.iloc[0]
                     st.write(
-                        f"At this station in this forecast round, "
-                        f"**{lead['Method']}** has the lowest MAE among the methods shown "
-                        f"({lead['MAE for this round']:.2f} µg/m³). This is a single "
+                        f"At this station, in this forecast round, "
+                        f"**{lead['Method']}** has the smallest average error among the methods shown "
+                        f"({lead['Average error in this round']:.2f} µg/m³). This is a single "
                         f"station-round result, not the national ranking."
                     )
 
     if not fold_details.empty:
-        with st.expander("More detail on how these scores were calculated"):
+        with st.expander("More detail on how we worked out the scores"):
             details = fold_details.loc[
                 (fold_details["frequency"] == frequency_key)
                 & (fold_details["segment"] == segment)
             ].copy()
             if scope == "One city":
                 details = details.loc[details["city"] == scope_label]
-            elif scope == "One station":
+            elif scope == "A single station":
                 details = details.loc[
                     details["station_id"].astype(str) == selected_station
                 ]
