@@ -7,6 +7,8 @@ on:
       - "app.py"
       - "requirements.txt"
       - "data/frequency_*_model_panel.csv"
+      - "data/frequency_*_live_panel.csv"
+      - "reports/live_data_refresh.json"
       - "tests/test_streamlit_app.py"
       - ".streamlit/config.toml"
       - ".github/workflows/streamlit-check.yml"
