@@ -356,6 +356,70 @@ def analyse_station(
         and gap_pass and wrong_station_rows == 0 and wrong_parameter_rows == 0
     )
 
+    # Daily target check: a day is eligible only with at least 18 distinct,
+    # valid hourly readings. Duplicate timestamps are excluded from daily means.
+    duplicated_times = set(counts_by_timestamp[counts_by_timestamp > 1].index)
+    daily_source = usable_rows[~usable_rows["collected_at"].isin(duplicated_times)].copy()
+    daily_source["date"] = daily_source["collected_at"].dt.floor("D")
+    daily_stats = (
+        daily_source.groupby("date")["value"]
+        .agg(hours_observed="count", pm25_daily_mean_ug_m3="mean")
+        .reset_index()
+    )
+    expected_dates = pd.date_range(start=start.isoformat(), end=end.isoformat(), freq="D")
+    daily_panel = pd.DataFrame({"date": expected_dates})
+    daily_panel = daily_panel.merge(daily_stats, on="date", how="left")
+    daily_panel["hours_observed"] = daily_panel["hours_observed"].fillna(0).astype(int)
+    daily_panel["eligible_for_forecasting"] = daily_panel["hours_observed"] >= 18
+    daily_panel.loc[
+        ~daily_panel["eligible_for_forecasting"], "pm25_daily_mean_ug_m3"
+    ] = np.nan
+
+    daily_missing = ~daily_panel["eligible_for_forecasting"]
+    daily_run_ids = daily_missing.ne(daily_missing.shift()).cumsum()
+    daily_missing_runs = daily_missing[daily_missing].groupby(
+        daily_run_ids[daily_missing]
+    ).size()
+    max_consecutive_missing_days = (
+        int(daily_missing_runs.max()) if not daily_missing_runs.empty else 0
+    )
+    daily_year_rates = []
+    daily_year_pass = True
+    for year in range(start.year, end.year + 1):
+        year_start = max(start, date(year, 1, 1))
+        year_end = min(end, date(year, 12, 31))
+        year_days = daily_panel[
+            (daily_panel["date"] >= pd.Timestamp(year_start))
+            & (daily_panel["date"] <= pd.Timestamp(year_end))
+        ]
+        year_rate = (
+            float(year_days["eligible_for_forecasting"].mean())
+            if len(year_days) else 0.0
+        )
+        daily_year_rates.append(year_rate)
+        daily_year_pass = daily_year_pass and year_rate >= 0.90
+    daily_coverage = float(daily_panel["eligible_for_forecasting"].mean())
+    daily_gap_pass = max_consecutive_missing_days <= 7
+    daily_strict_pass = (
+        daily_year_pass and daily_gap_pass and duplicate_pass
+        and timestamp_pass and value_pass
+        and wrong_station_rows == 0 and wrong_parameter_rows == 0
+    )
+
+    station_daily_panel = daily_panel.copy()
+    station_daily_panel.insert(0, "station_id", station["station_id"])
+    station_daily_panel.insert(1, "station_name", station["station_name"])
+    station_daily_panel.insert(2, "city", station["city"])
+    station_daily_panel.insert(3, "state", station["state"])
+    station_daily_panel["hours_expected"] = 24
+    station_daily_panel["daily_hour_coverage_pct"] = (
+        station_daily_panel["hours_observed"] / 24 * 100
+    ).round(2)
+    station_daily_panel["date"] = station_daily_panel["date"].dt.strftime("%Y-%m-%d")
+    station_daily_panel["pm25_daily_mean_ug_m3"] = (
+        station_daily_panel["pm25_daily_mean_ug_m3"].round(3)
+    )
+
     summary = {
         "station_id": station["station_id"],
         "station_name": station["station_name"],
@@ -401,8 +465,17 @@ def analyse_station(
         "value_check": "pass" if value_pass else "fail",
         "gap_check": "pass" if gap_pass else "review",
         "hourly_validation_status": "PASS" if strict_pass else "REVIEW",
+        "daily_hours_required_per_day": 18,
+        "eligible_daily_means": int(station_daily_panel["eligible_for_forecasting"].sum()),
+        "expected_days": int(len(station_daily_panel)),
+        "daily_series_coverage_pct": round(daily_coverage * 100, 2),
+        "daily_minimum_annual_coverage_pct": round(min(daily_year_rates) * 100, 2) if daily_year_rates else 0.0,
+        "daily_max_consecutive_missing_days": max_consecutive_missing_days,
+        "daily_yearly_coverage_pass": bool(daily_year_pass),
+        "daily_gap_check": "pass" if daily_gap_pass else "review",
+        "daily_validation_status": "PASS" if daily_strict_pass else "REVIEW",
     }
-    return summary, monthly_rows + annual_rows
+    return summary, monthly_rows + annual_rows, station_daily_panel.to_dict("records")
 
 
 def write_outputs(
@@ -412,15 +485,20 @@ def write_outputs(
     start: date,
     end: date,
     request_log: list[dict[str, Any]],
+    daily_panel: list[dict[str, Any]],
 ) -> dict[str, Any]:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    (ROOT / "data").mkdir(parents=True, exist_ok=True)
     summary_frame = pd.DataFrame(summaries)
     detail_frame = pd.DataFrame(detail_rows)
+    daily_panel_frame = pd.DataFrame(daily_panel)
+    daily_panel_frame.to_csv(ROOT / "data" / "daily_pm25_panel.csv", index=False)
     summary_frame.to_csv(REPORTS_DIR / "hourly_station_validation.csv", index=False)
     detail_frame.to_csv(REPORTS_DIR / "hourly_coverage_detail.csv", index=False)
     pd.DataFrame(request_log).to_csv(REPORTS_DIR / "hourly_api_request_log.csv", index=False)
 
     statuses = summary_frame["hourly_validation_status"].value_counts().to_dict()
+    daily_statuses = summary_frame["daily_validation_status"].value_counts().to_dict()
     city_summary = (
         summary_frame.groupby(["city", "state"], as_index=False)
         .agg(
@@ -429,6 +507,9 @@ def write_outputs(
             mean_hourly_coverage_pct=("hourly_coverage_pct", "mean"),
             minimum_annual_coverage_pct=("annual_coverage_min_pct", "min"),
             max_consecutive_missing_hours=("max_consecutive_missing_hours", "max"),
+            daily_stations_passed=("daily_validation_status", lambda s: int((s == "PASS").sum())),
+            mean_daily_series_coverage_pct=("daily_series_coverage_pct", "mean"),
+            max_consecutive_missing_days=("daily_max_consecutive_missing_days", "max"),
         )
         .sort_values(["stations_passed", "mean_hourly_coverage_pct"], ascending=False)
     )
@@ -444,6 +525,10 @@ def write_outputs(
         "cities": sorted({station["city"] for station in config["stations"]}),
         "states": sorted({station["state"] for station in config["stations"]}),
         "validation_statuses": {str(k): int(v) for k, v in statuses.items()},
+        "daily_validation_statuses": {str(k): int(v) for k, v in daily_statuses.items()},
+        "stations_meeting_daily_validation": int((summary_frame["daily_validation_status"] == "PASS").sum()),
+        "daily_hours_required_per_day": 18,
+        "daily_validation_rules": "Each year >=90% of days have >=18 valid hourly readings; no run of missing/ineligible days >7; no duplicates, off-hour timestamps, invalid/negative values or wrong station/parameter rows.",
         "stations_meeting_yearly_coverage_rule": int(summary_frame["yearly_coverage_pass"].sum()),
         "stations_with_zero_duplicate_rows": int((summary_frame["duplicate_excess_rows"] == 0).sum()),
         "stations_with_no_off_hour_timestamps": int((summary_frame["off_hour_timestamp_rows"] == 0).sum()),
@@ -453,6 +538,9 @@ def write_outputs(
         ),
         "api_requests": len(request_log),
         "api_truncated_responses": sum(bool(x["truncated"]) for x in request_log),
+        "daily_panel_path": "data/daily_pm25_panel.csv",
+        "daily_panel_rows": int(len(daily_panel_frame)),
+        "daily_panel_eligible_rows": int(daily_panel_frame["eligible_for_forecasting"].sum()),
         "caveat": (
             "The API reports raw source readings without calibration, gap filling or outlier removal. "
             "This validation checks timestamp structure, duplicates, missingness and suspicious values; "
@@ -468,7 +556,9 @@ def write_outputs(
 **Audit period:** {start.isoformat()} to {end.isoformat()}  
 **Stations tested:** {len(summaries)} across {len(summary['cities'])} cities and {len(summary['states'])} states/UTs  
 **Hourly API requests:** {len(request_log)}  
-**Validation results:** {json.dumps(summary['validation_statuses'], sort_keys=True)}
+**Hourly validation results:** {json.dumps(summary['validation_statuses'], sort_keys=True)}  
+**Daily-series validation results:** {json.dumps(summary['daily_validation_statuses'], sort_keys=True)}  
+**Daily means:** eligible only when at least 18 of 24 hourly readings are present.
 
 ## Station results
 
@@ -478,14 +568,21 @@ def write_outputs(
 
 {city_summary.to_string(index=False)}
 
-## Strict PASS criteria
+## Strict hourly PASS criteria
 
 - Each calendar year in the audit window has >=80% unique valid hourly timestamps.
 - Each year has >=80% coverage in at least ceil(10/12 × months-in-that-year) months.
 - No duplicate timestamps, off-hour timestamps, invalid/negative values or wrong station/parameter rows.
 - No run of consecutive missing hours longer than 72.
 
-Values above 500 and 1,000 µg/m³ are flagged for review, not automatically removed.
+## Daily forecast-series PASS criteria
+
+- A daily mean is retained only when at least 18 of 24 hourly readings are available.
+- At least 90% of days in every calendar year meet that threshold.
+- No run of consecutive missing/ineligible days longer than 7.
+- No duplicate timestamps, off-hour timestamps, invalid/negative values or wrong station/parameter rows.
+
+Values above 500 and 1,000 µg/m³ are flagged for review, not automatically removed. The generated daily panel leaves ineligible daily means blank; it never imputes them.
 
 ## Interpretation
 
@@ -506,15 +603,17 @@ def run_validation() -> dict[str, Any]:
     )
     summaries: list[dict[str, Any]] = []
     details: list[dict[str, Any]] = []
+    daily_panel: list[dict[str, Any]] = []
     for station in config["stations"]:
-        summary, rows = analyse_station(
+        summary, rows, daily_rows = analyse_station(
             station, readings[station["station_id"]], start, end
         )
         summaries.append(summary)
         details.extend(rows)
+        daily_panel.extend(daily_rows)
 
     result = write_outputs(
-        summaries, details, config, start, end, request_log
+        summaries, details, config, start, end, request_log, daily_panel
     )
     print(json.dumps(result, indent=2))
     return result
