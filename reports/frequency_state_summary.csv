@@ -1,0 +1,496 @@
+frequency,window_name,window_start,state_name,stations_audited,stations_passing,cities_audited,mean_coverage_pct
+daily,11y,2016-01-01,Andaman And Nicobar,1,0,1,2.91
+daily,11y,2016-01-01,Andhra Pradesh,20,0,17,27.051499999999997
+daily,11y,2016-01-01,Arunachal Pradesh,1,0,1,24.79
+daily,11y,2016-01-01,Assam,9,0,6,35.175555555555555
+daily,11y,2016-01-01,Bihar,40,0,30,35.509750000000004
+daily,11y,2016-01-01,Chandigarh,3,0,1,48.57333333333333
+daily,11y,2016-01-01,Chhattisgarh,14,0,8,29.549285714285713
+daily,11y,2016-01-01,Delhi,59,0,1,50.70406779661017
+daily,11y,2016-01-01,Gujarat,22,0,11,35.99363636363636
+daily,11y,2016-01-01,Haryana,31,0,25,55.72193548387097
+daily,11y,2016-01-01,Himachal Pradesh,1,0,1,39.68
+daily,11y,2016-01-01,Jammu and Kashmir,3,0,2,14.286666666666667
+daily,11y,2016-01-01,Jharkhand,4,0,3,8.115
+daily,11y,2016-01-01,Karnataka,40,0,27,40.62925
+daily,11y,2016-01-01,Kerala,9,0,8,41.06888888888889
+daily,11y,2016-01-01,Ladakh,1,0,1,1.44
+daily,11y,2016-01-01,Madhya Pradesh,30,0,15,43.418
+daily,11y,2016-01-01,Maharashtra,103,0,36,32.783009708737865
+daily,11y,2016-01-01,Manipur,2,0,1,15.870000000000001
+daily,11y,2016-01-01,Meghalaya,3,0,2,15.893333333333333
+daily,11y,2016-01-01,Mizoram,1,0,1,30.4
+daily,11y,2016-01-01,Nagaland,1,0,1,47.99
+daily,11y,2016-01-01,Odisha,20,0,17,29.5605
+daily,11y,2016-01-01,Puducherry,1,0,1,48.55
+daily,11y,2016-01-01,Punjab,8,0,8,74.3225
+daily,11y,2016-01-01,Rajasthan,48,0,35,39.36229166666667
+daily,11y,2016-01-01,Sikkim,1,0,1,26.36
+daily,11y,2016-01-01,Tamil Nadu,36,0,26,24.531944444444445
+daily,11y,2016-01-01,Telangana,14,0,1,50.853571428571435
+daily,11y,2016-01-01,Tripura,2,0,1,26.205
+daily,11y,2016-01-01,Uttar Pradesh,76,0,29,39.02671052631579
+daily,11y,2016-01-01,Uttarakhand,3,0,3,29.373333333333335
+daily,11y,2016-01-01,West Bengal,22,0,7,49.48545454545455
+daily,3y,2024-01-01,Andaman And Nicobar,1,0,1,11.11
+daily,3y,2024-01-01,Andhra Pradesh,20,1,17,52.617999999999995
+daily,3y,2024-01-01,Arunachal Pradesh,1,0,1,66.76
+daily,3y,2024-01-01,Assam,9,1,6,82.68333333333334
+daily,3y,2024-01-01,Bihar,40,4,30,62.898
+daily,3y,2024-01-01,Chandigarh,3,0,1,88.63333333333333
+daily,3y,2024-01-01,Chhattisgarh,14,2,8,81.37357142857142
+daily,3y,2024-01-01,Delhi,59,22,1,64.16491525423729
+daily,3y,2024-01-01,Gujarat,22,3,11,68.61636363636363
+daily,3y,2024-01-01,Haryana,31,0,25,62.77935483870968
+daily,3y,2024-01-01,Himachal Pradesh,1,0,1,94.59
+daily,3y,2024-01-01,Jammu and Kashmir,3,0,2,31.013333333333332
+daily,3y,2024-01-01,Jharkhand,4,0,3,18.2625
+daily,3y,2024-01-01,Karnataka,40,2,27,63.9105
+daily,3y,2024-01-01,Kerala,9,0,8,47.76222222222222
+daily,3y,2024-01-01,Ladakh,1,0,1,5.51
+daily,3y,2024-01-01,Madhya Pradesh,30,6,15,76.46066666666667
+daily,3y,2024-01-01,Maharashtra,103,17,36,72.61
+daily,3y,2024-01-01,Manipur,2,0,1,23.770000000000003
+daily,3y,2024-01-01,Meghalaya,3,0,2,20.513333333333332
+daily,3y,2024-01-01,Mizoram,1,0,1,46.57
+daily,3y,2024-01-01,Nagaland,1,0,1,91.79
+daily,3y,2024-01-01,Odisha,20,5,17,81.884
+daily,3y,2024-01-01,Puducherry,1,0,1,88.41
+daily,3y,2024-01-01,Punjab,8,2,8,91.545
+daily,3y,2024-01-01,Rajasthan,48,26,35,89.93291666666666
+daily,3y,2024-01-01,Sikkim,1,0,1,57.87
+daily,3y,2024-01-01,Tamil Nadu,36,0,26,47.93111111111111
+daily,3y,2024-01-01,Telangana,14,1,1,77.84785714285714
+daily,3y,2024-01-01,Tripura,2,0,1,38.985
+daily,3y,2024-01-01,Uttar Pradesh,76,14,29,64.88763157894736
+daily,3y,2024-01-01,Uttarakhand,3,0,3,81.03
+daily,3y,2024-01-01,West Bengal,22,10,7,88.46272727272728
+daily,5y,2022-01-01,Andaman And Nicobar,1,0,1,6.52
+daily,5y,2022-01-01,Andhra Pradesh,20,0,17,43.4525
+daily,5y,2022-01-01,Arunachal Pradesh,1,0,1,51.27
+daily,5y,2022-01-01,Assam,9,0,6,70.76666666666667
+daily,5y,2022-01-01,Bihar,40,2,30,65.31174999999999
+daily,5y,2022-01-01,Chandigarh,3,0,1,90.61666666666667
+daily,5y,2022-01-01,Chhattisgarh,14,0,8,65.72714285714287
+daily,5y,2022-01-01,Delhi,59,12,1,62.2971186440678
+daily,5y,2022-01-01,Gujarat,22,0,11,61.43272727272727
+daily,5y,2022-01-01,Haryana,31,0,25,70.6516129032258
+daily,5y,2022-01-01,Himachal Pradesh,1,0,1,88.95
+daily,5y,2022-01-01,Jammu and Kashmir,3,0,2,26.61
+daily,5y,2022-01-01,Jharkhand,4,0,3,13.5675
+daily,5y,2022-01-01,Karnataka,40,0,27,63.199749999999995
+daily,5y,2022-01-01,Kerala,9,0,8,56.33111111111111
+daily,5y,2022-01-01,Ladakh,1,0,1,3.23
+daily,5y,2022-01-01,Madhya Pradesh,30,2,15,67.45133333333334
+daily,5y,2022-01-01,Maharashtra,103,0,36,57.762718446601944
+daily,5y,2022-01-01,Manipur,2,0,1,35.58
+daily,5y,2022-01-01,Meghalaya,3,0,2,26.743333333333336
+daily,5y,2022-01-01,Mizoram,1,0,1,48.95
+daily,5y,2022-01-01,Nagaland,1,0,1,86.74
+daily,5y,2022-01-01,Odisha,20,0,17,60.7715
+daily,5y,2022-01-01,Puducherry,1,0,1,90.88
+daily,5y,2022-01-01,Punjab,8,2,8,92.66875
+daily,5y,2022-01-01,Rajasthan,48,3,35,71.368125
+daily,5y,2022-01-01,Sikkim,1,0,1,59.09
+daily,5y,2022-01-01,Tamil Nadu,36,0,26,41.69583333333333
+daily,5y,2022-01-01,Telangana,14,1,1,74.52285714285713
+daily,5y,2022-01-01,Tripura,2,0,1,48.58
+daily,5y,2022-01-01,Uttar Pradesh,76,9,29,63.39815789473685
+daily,5y,2022-01-01,Uttarakhand,3,0,3,65.85666666666667
+daily,5y,2022-01-01,West Bengal,22,4,7,76.80181818181818
+daily,7y,2020-01-01,Andaman And Nicobar,1,0,1,4.61
+daily,7y,2020-01-01,Andhra Pradesh,20,0,17,36.171499999999995
+daily,7y,2020-01-01,Arunachal Pradesh,1,0,1,39.3
+daily,7y,2020-01-01,Assam,9,0,6,54.416666666666664
+daily,7y,2020-01-01,Bihar,40,0,30,53.063
+daily,7y,2020-01-01,Chandigarh,3,0,1,75.72
+daily,7y,2020-01-01,Chhattisgarh,14,0,8,46.84571428571429
+daily,7y,2020-01-01,Delhi,59,6,1,61.06694915254237
+daily,7y,2020-01-01,Gujarat,22,0,11,53.13318181818182
+daily,7y,2020-01-01,Haryana,31,0,25,74.12064516129031
+daily,7y,2020-01-01,Himachal Pradesh,1,0,1,62.9
+daily,7y,2020-01-01,Jammu and Kashmir,3,0,2,22.650000000000002
+daily,7y,2020-01-01,Jharkhand,4,0,3,10.8475
+daily,7y,2020-01-01,Karnataka,40,0,27,57.40875
+daily,7y,2020-01-01,Kerala,9,0,8,61.407777777777774
+daily,7y,2020-01-01,Ladakh,1,0,1,2.28
+daily,7y,2020-01-01,Madhya Pradesh,30,1,15,61.452666666666666
+daily,7y,2020-01-01,Maharashtra,103,0,36,47.47466019417476
+daily,7y,2020-01-01,Manipur,2,0,1,25.16
+daily,7y,2020-01-01,Meghalaya,3,0,2,24.506666666666664
+daily,7y,2020-01-01,Mizoram,1,0,1,48.2
+daily,7y,2020-01-01,Nagaland,1,0,1,76.08
+daily,7y,2020-01-01,Odisha,20,0,17,45.025999999999996
+daily,7y,2020-01-01,Puducherry,1,0,1,76.96
+daily,7y,2020-01-01,Punjab,8,2,8,91.14750000000001
+daily,7y,2020-01-01,Rajasthan,48,3,35,56.24979166666666
+daily,7y,2020-01-01,Sikkim,1,0,1,41.79
+daily,7y,2020-01-01,Tamil Nadu,36,0,26,34.38305555555556
+daily,7y,2020-01-01,Telangana,14,0,1,63.519999999999996
+daily,7y,2020-01-01,Tripura,2,0,1,41.545
+daily,7y,2020-01-01,Uttar Pradesh,76,4,29,54.585789473684216
+daily,7y,2020-01-01,Uttarakhand,3,0,3,46.56999999999999
+daily,7y,2020-01-01,West Bengal,22,2,7,70.24227272727272
+daily,9y,2018-01-01,Andaman And Nicobar,1,0,1,3.56
+daily,9y,2018-01-01,Andhra Pradesh,20,0,17,31.788
+daily,9y,2018-01-01,Arunachal Pradesh,1,0,1,30.41
+daily,9y,2018-01-01,Assam,9,0,6,43.14666666666667
+daily,9y,2018-01-01,Bihar,40,0,30,42.56475
+daily,9y,2018-01-01,Chandigarh,3,0,1,59.580000000000005
+daily,9y,2018-01-01,Chhattisgarh,14,0,8,36.24357142857143
+daily,9y,2018-01-01,Delhi,59,1,1,59.68
+daily,9y,2018-01-01,Gujarat,22,0,11,43.72863636363636
+daily,9y,2018-01-01,Haryana,31,0,25,66.62967741935483
+daily,9y,2018-01-01,Himachal Pradesh,1,0,1,48.67
+daily,9y,2018-01-01,Jammu and Kashmir,3,0,2,17.523333333333333
+daily,9y,2018-01-01,Jharkhand,4,0,3,9.95
+daily,9y,2018-01-01,Karnataka,40,0,27,48.898
+daily,9y,2018-01-01,Kerala,9,0,8,50.16777777777778
+daily,9y,2018-01-01,Ladakh,1,0,1,1.77
+daily,9y,2018-01-01,Madhya Pradesh,30,1,15,53.112
+daily,9y,2018-01-01,Maharashtra,103,0,36,38.89631067961165
+daily,9y,2018-01-01,Manipur,2,0,1,19.465
+daily,9y,2018-01-01,Meghalaya,3,0,2,19.496666666666666
+daily,9y,2018-01-01,Mizoram,1,0,1,37.29
+daily,9y,2018-01-01,Nagaland,1,0,1,58.87
+daily,9y,2018-01-01,Odisha,20,0,17,36.246
+daily,9y,2018-01-01,Puducherry,1,0,1,59.55
+daily,9y,2018-01-01,Punjab,8,0,8,89.5
+daily,9y,2018-01-01,Rajasthan,48,2,35,47.87562500000001
+daily,9y,2018-01-01,Sikkim,1,0,1,32.33
+daily,9y,2018-01-01,Tamil Nadu,36,0,26,28.515555555555554
+daily,9y,2018-01-01,Telangana,14,0,1,57.72785714285714
+daily,9y,2018-01-01,Tripura,2,0,1,32.144999999999996
+daily,9y,2018-01-01,Uttar Pradesh,76,1,29,46.318026315789474
+daily,9y,2018-01-01,Uttarakhand,3,0,3,36.03
+daily,9y,2018-01-01,West Bengal,22,0,7,60.69863636363637
+monthly,11y,2016-01-01,Andaman And Nicobar,1,0,1,1.54
+monthly,11y,2016-01-01,Andhra Pradesh,20,0,17,26.5005
+monthly,11y,2016-01-01,Arunachal Pradesh,1,0,1,14.62
+monthly,11y,2016-01-01,Assam,9,0,6,32.906666666666666
+monthly,11y,2016-01-01,Bihar,40,0,30,32.231
+monthly,11y,2016-01-01,Chandigarh,3,0,1,48.46
+monthly,11y,2016-01-01,Chhattisgarh,14,0,8,27.967142857142857
+monthly,11y,2016-01-01,Delhi,59,0,1,50.93796610169492
+monthly,11y,2016-01-01,Gujarat,22,0,11,34.54454545454546
+monthly,11y,2016-01-01,Haryana,31,0,25,54.888064516129035
+monthly,11y,2016-01-01,Himachal Pradesh,1,0,1,39.23
+monthly,11y,2016-01-01,Jammu and Kashmir,3,0,2,11.283333333333333
+monthly,11y,2016-01-01,Jharkhand,4,0,3,4.615
+monthly,11y,2016-01-01,Karnataka,40,0,27,36.174
+monthly,11y,2016-01-01,Kerala,9,0,8,35.47
+monthly,11y,2016-01-01,Ladakh,1,0,1,0.77
+monthly,11y,2016-01-01,Madhya Pradesh,30,0,15,42.282333333333334
+monthly,11y,2016-01-01,Maharashtra,103,0,36,31.254271844660195
+monthly,11y,2016-01-01,Manipur,2,0,1,10.385
+monthly,11y,2016-01-01,Meghalaya,3,0,2,9.746666666666668
+monthly,11y,2016-01-01,Mizoram,1,0,1,22.31
+monthly,11y,2016-01-01,Nagaland,1,0,1,45.38
+monthly,11y,2016-01-01,Odisha,20,0,17,27.9995
+monthly,11y,2016-01-01,Puducherry,1,0,1,49.23
+monthly,11y,2016-01-01,Punjab,8,0,8,74.71125
+monthly,11y,2016-01-01,Rajasthan,48,0,35,40.01770833333333
+monthly,11y,2016-01-01,Sikkim,1,0,1,14.62
+monthly,11y,2016-01-01,Tamil Nadu,36,0,26,21.0675
+monthly,11y,2016-01-01,Telangana,14,0,1,49.12
+monthly,11y,2016-01-01,Tripura,2,0,1,23.46
+monthly,11y,2016-01-01,Uttar Pradesh,76,1,29,39.028684210526315
+monthly,11y,2016-01-01,Uttarakhand,3,0,3,26.41
+monthly,11y,2016-01-01,West Bengal,22,0,7,49.684999999999995
+monthly,3y,2024-01-01,Andaman And Nicobar,1,0,1,5.88
+monthly,3y,2024-01-01,Andhra Pradesh,20,0,17,50.8825
+monthly,3y,2024-01-01,Arunachal Pradesh,1,0,1,47.06
+monthly,3y,2024-01-01,Assam,9,0,6,77.45111111111112
+monthly,3y,2024-01-01,Bihar,40,0,30,55.44175
+monthly,3y,2024-01-01,Chandigarh,3,0,1,87.25666666666666
+monthly,3y,2024-01-01,Chhattisgarh,14,0,8,78.78285714285714
+monthly,3y,2024-01-01,Delhi,59,0,1,64.90576271186441
+monthly,3y,2024-01-01,Gujarat,22,0,11,67.51409090909091
+monthly,3y,2024-01-01,Haryana,31,0,25,62.42903225806452
+monthly,3y,2024-01-01,Himachal Pradesh,1,0,1,94.12
+monthly,3y,2024-01-01,Jammu and Kashmir,3,0,2,24.506666666666664
+monthly,3y,2024-01-01,Jharkhand,4,0,3,10.295
+monthly,3y,2024-01-01,Karnataka,40,0,27,55.956
+monthly,3y,2024-01-01,Kerala,9,0,8,39.54222222222222
+monthly,3y,2024-01-01,Ladakh,1,0,1,2.94
+monthly,3y,2024-01-01,Madhya Pradesh,30,0,15,74.11866666666667
+monthly,3y,2024-01-01,Maharashtra,103,0,36,71.84533980582523
+monthly,3y,2024-01-01,Manipur,2,0,1,13.235
+monthly,3y,2024-01-01,Meghalaya,3,0,2,10.783333333333333
+monthly,3y,2024-01-01,Mizoram,1,0,1,38.24
+monthly,3y,2024-01-01,Nagaland,1,0,1,94.12
+monthly,3y,2024-01-01,Odisha,20,0,17,80.5885
+monthly,3y,2024-01-01,Puducherry,1,0,1,88.24
+monthly,3y,2024-01-01,Punjab,8,0,8,92.64750000000001
+monthly,3y,2024-01-01,Rajasthan,48,0,35,92.58625
+monthly,3y,2024-01-01,Sikkim,1,0,1,29.41
+monthly,3y,2024-01-01,Tamil Nadu,36,0,26,40.523888888888884
+monthly,3y,2024-01-01,Telangana,14,0,1,75.21071428571429
+monthly,3y,2024-01-01,Tripura,2,0,1,33.825
+monthly,3y,2024-01-01,Uttar Pradesh,76,0,29,65.20934210526316
+monthly,3y,2024-01-01,Uttarakhand,3,0,3,78.43333333333332
+monthly,3y,2024-01-01,West Bengal,22,0,7,90.50818181818182
+monthly,5y,2022-01-01,Andaman And Nicobar,1,0,1,3.45
+monthly,5y,2022-01-01,Andhra Pradesh,20,0,17,41.982
+monthly,5y,2022-01-01,Arunachal Pradesh,1,0,1,32.76
+monthly,5y,2022-01-01,Assam,9,0,6,65.9011111111111
+monthly,5y,2022-01-01,Bihar,40,0,30,59.095749999999995
+monthly,5y,2022-01-01,Chandigarh,3,0,1,90.80333333333333
+monthly,5y,2022-01-01,Chhattisgarh,14,0,8,62.19142857142857
+monthly,5y,2022-01-01,Delhi,59,0,1,62.68322033898305
+monthly,5y,2022-01-01,Gujarat,22,0,11,58.934999999999995
+monthly,5y,2022-01-01,Haryana,31,0,25,69.68741935483871
+monthly,5y,2022-01-01,Himachal Pradesh,1,0,1,87.93
+monthly,5y,2022-01-01,Jammu and Kashmir,3,0,2,20.69333333333333
+monthly,5y,2022-01-01,Jharkhand,4,0,3,6.895
+monthly,5y,2022-01-01,Karnataka,40,0,27,56.4655
+monthly,5y,2022-01-01,Kerala,9,0,8,47.89333333333334
+monthly,5y,2022-01-01,Ladakh,1,0,1,1.72
+monthly,5y,2022-01-01,Madhya Pradesh,30,0,15,65.74766666666667
+monthly,5y,2022-01-01,Maharashtra,103,0,36,55.92601941747573
+monthly,5y,2022-01-01,Manipur,2,0,1,23.275
+monthly,5y,2022-01-01,Meghalaya,3,0,2,16.09
+monthly,5y,2022-01-01,Mizoram,1,0,1,37.93
+monthly,5y,2022-01-01,Nagaland,1,0,1,82.76
+monthly,5y,2022-01-01,Odisha,20,0,17,58.533
+monthly,5y,2022-01-01,Puducherry,1,0,1,93.1
+monthly,5y,2022-01-01,Punjab,8,0,8,94.39625
+monthly,5y,2022-01-01,Rajasthan,48,0,35,72.70145833333333
+monthly,5y,2022-01-01,Sikkim,1,0,1,32.76
+monthly,5y,2022-01-01,Tamil Nadu,36,0,26,34.53055555555555
+monthly,5y,2022-01-01,Telangana,14,0,1,70.44357142857143
+monthly,5y,2022-01-01,Tripura,2,0,1,43.1
+monthly,5y,2022-01-01,Uttar Pradesh,76,0,29,63.906578947368416
+monthly,5y,2022-01-01,Uttarakhand,3,0,3,59.19333333333333
+monthly,5y,2022-01-01,West Bengal,22,0,7,78.21409090909091
+monthly,7y,2020-01-01,Andaman And Nicobar,1,0,1,2.44
+monthly,7y,2020-01-01,Andhra Pradesh,20,3,17,35.427
+monthly,7y,2020-01-01,Arunachal Pradesh,1,0,1,23.17
+monthly,7y,2020-01-01,Assam,9,0,6,50.81333333333333
+monthly,7y,2020-01-01,Bihar,40,2,30,48.07925
+monthly,7y,2020-01-01,Chandigarh,3,1,1,75.61
+monthly,7y,2020-01-01,Chhattisgarh,14,0,8,44.337857142857146
+monthly,7y,2020-01-01,Delhi,59,24,1,61.636101694915254
+monthly,7y,2020-01-01,Gujarat,22,2,11,50.777727272727276
+monthly,7y,2020-01-01,Haryana,31,0,25,73.48677419354838
+monthly,7y,2020-01-01,Himachal Pradesh,1,0,1,62.2
+monthly,7y,2020-01-01,Jammu and Kashmir,3,0,2,17.886666666666667
+monthly,7y,2020-01-01,Jharkhand,4,0,3,6.1
+monthly,7y,2020-01-01,Karnataka,40,1,27,51.220000000000006
+monthly,7y,2020-01-01,Kerala,9,0,8,52.57444444444444
+monthly,7y,2020-01-01,Ladakh,1,0,1,1.22
+monthly,7y,2020-01-01,Madhya Pradesh,30,8,15,59.87766666666667
+monthly,7y,2020-01-01,Maharashtra,103,0,36,45.29893203883495
+monthly,7y,2020-01-01,Manipur,2,0,1,16.465
+monthly,7y,2020-01-01,Meghalaya,3,0,2,15.043333333333335
+monthly,7y,2020-01-01,Mizoram,1,0,1,35.37
+monthly,7y,2020-01-01,Nagaland,1,0,1,71.95
+monthly,7y,2020-01-01,Odisha,20,0,17,43.048500000000004
+monthly,7y,2020-01-01,Puducherry,1,0,1,78.05
+monthly,7y,2020-01-01,Punjab,8,4,8,92.3775
+monthly,7y,2020-01-01,Rajasthan,48,7,35,57.291666666666664
+monthly,7y,2020-01-01,Sikkim,1,0,1,23.17
+monthly,7y,2020-01-01,Tamil Nadu,36,0,26,29.098333333333333
+monthly,7y,2020-01-01,Telangana,14,0,1,60.62642857142857
+monthly,7y,2020-01-01,Tripura,2,0,1,37.195
+monthly,7y,2020-01-01,Uttar Pradesh,76,11,29,54.76552631578948
+monthly,7y,2020-01-01,Uttarakhand,3,0,3,41.87
+monthly,7y,2020-01-01,West Bengal,22,7,7,70.73181818181818
+monthly,9y,2018-01-01,Andaman And Nicobar,1,0,1,1.89
+monthly,9y,2018-01-01,Andhra Pradesh,20,1,17,31.133
+monthly,9y,2018-01-01,Arunachal Pradesh,1,0,1,17.92
+monthly,9y,2018-01-01,Assam,9,0,6,40.355555555555554
+monthly,9y,2018-01-01,Bihar,40,0,30,38.72625
+monthly,9y,2018-01-01,Chandigarh,3,0,1,59.43333333333334
+monthly,9y,2018-01-01,Chhattisgarh,14,0,8,34.3
+monthly,9y,2018-01-01,Delhi,59,17,1,60.25
+monthly,9y,2018-01-01,Gujarat,22,1,11,41.98045454545454
+monthly,9y,2018-01-01,Haryana,31,0,25,65.9458064516129
+monthly,9y,2018-01-01,Himachal Pradesh,1,0,1,48.11
+monthly,9y,2018-01-01,Jammu and Kashmir,3,0,2,13.836666666666666
+monthly,9y,2018-01-01,Jharkhand,4,0,3,5.6625000000000005
+monthly,9y,2018-01-01,Karnataka,40,0,27,43.63225
+monthly,9y,2018-01-01,Kerala,9,0,8,43.397777777777776
+monthly,9y,2018-01-01,Ladakh,1,0,1,0.94
+monthly,9y,2018-01-01,Madhya Pradesh,30,3,15,51.760999999999996
+monthly,9y,2018-01-01,Maharashtra,103,0,36,37.122815533980585
+monthly,9y,2018-01-01,Manipur,2,0,1,12.735
+monthly,9y,2018-01-01,Meghalaya,3,0,2,11.950000000000001
+monthly,9y,2018-01-01,Mizoram,1,0,1,27.36
+monthly,9y,2018-01-01,Nagaland,1,0,1,55.66
+monthly,9y,2018-01-01,Odisha,20,0,17,34.339999999999996
+monthly,9y,2018-01-01,Puducherry,1,0,1,60.38
+monthly,9y,2018-01-01,Punjab,8,0,8,90.44875
+monthly,9y,2018-01-01,Rajasthan,48,5,35,48.7825
+monthly,9y,2018-01-01,Sikkim,1,0,1,17.92
+monthly,9y,2018-01-01,Tamil Nadu,36,0,26,24.291944444444443
+monthly,9y,2018-01-01,Telangana,14,0,1,55.660714285714285
+monthly,9y,2018-01-01,Tripura,2,0,1,28.775
+monthly,9y,2018-01-01,Uttar Pradesh,76,4,29,46.41263157894737
+monthly,9y,2018-01-01,Uttarakhand,3,0,3,32.39333333333333
+monthly,9y,2018-01-01,West Bengal,22,1,7,60.934999999999995
+weekly,11y,2016-01-01,Andaman And Nicobar,1,0,1,1.95
+weekly,11y,2016-01-01,Andhra Pradesh,20,0,17,26.817
+weekly,11y,2016-01-01,Arunachal Pradesh,1,0,1,18.09
+weekly,11y,2016-01-01,Assam,9,0,6,34.77222222222222
+weekly,11y,2016-01-01,Bihar,40,0,30,34.48175
+weekly,11y,2016-01-01,Chandigarh,3,0,1,49.05666666666667
+weekly,11y,2016-01-01,Chhattisgarh,14,0,8,28.445
+weekly,11y,2016-01-01,Delhi,59,0,1,51.1771186440678
+weekly,11y,2016-01-01,Gujarat,22,0,11,35.53363636363636
+weekly,11y,2016-01-01,Haryana,31,0,25,55.73161290322581
+weekly,11y,2016-01-01,Himachal Pradesh,1,0,1,40.43
+weekly,11y,2016-01-01,Jammu and Kashmir,3,0,2,12.706666666666665
+weekly,11y,2016-01-01,Jharkhand,4,0,3,6.6475
+weekly,11y,2016-01-01,Karnataka,40,0,27,39.242000000000004
+weekly,11y,2016-01-01,Kerala,9,0,8,39.12555555555556
+weekly,11y,2016-01-01,Ladakh,1,0,1,1.06
+weekly,11y,2016-01-01,Madhya Pradesh,30,0,15,43.404333333333334
+weekly,11y,2016-01-01,Maharashtra,103,0,36,32.51398058252427
+weekly,11y,2016-01-01,Manipur,2,0,1,14.45
+weekly,11y,2016-01-01,Meghalaya,3,0,2,14.243333333333332
+weekly,11y,2016-01-01,Mizoram,1,0,1,27.13
+weekly,11y,2016-01-01,Nagaland,1,0,1,47.16
+weekly,11y,2016-01-01,Odisha,20,0,17,29.201999999999998
+weekly,11y,2016-01-01,Puducherry,1,0,1,49.29
+weekly,11y,2016-01-01,Punjab,8,0,8,74.9575
+weekly,11y,2016-01-01,Rajasthan,48,0,35,39.885625
+weekly,11y,2016-01-01,Sikkim,1,0,1,23.05
+weekly,11y,2016-01-01,Tamil Nadu,36,0,26,23.4925
+weekly,11y,2016-01-01,Telangana,14,0,1,49.644285714285715
+weekly,11y,2016-01-01,Tripura,2,0,1,25.355000000000004
+weekly,11y,2016-01-01,Uttar Pradesh,76,0,29,39.378815789473684
+weekly,11y,2016-01-01,Uttarakhand,3,0,3,29.016666666666666
+weekly,11y,2016-01-01,West Bengal,22,0,7,50.04818181818182
+weekly,3y,2024-01-01,Andaman And Nicobar,1,0,1,7.48
+weekly,3y,2024-01-01,Andhra Pradesh,20,3,17,51.973
+weekly,3y,2024-01-01,Arunachal Pradesh,1,0,1,57.14
+weekly,3y,2024-01-01,Assam,9,2,6,81.40666666666667
+weekly,3y,2024-01-01,Bihar,40,6,30,59.7105
+weekly,3y,2024-01-01,Chandigarh,3,2,1,88.89
+weekly,3y,2024-01-01,Chhattisgarh,14,2,8,78.42428571428572
+weekly,3y,2024-01-01,Delhi,59,27,1,64.78813559322033
+weekly,3y,2024-01-01,Gujarat,22,5,11,68.39818181818181
+weekly,3y,2024-01-01,Haryana,31,0,25,62.65225806451613
+weekly,3y,2024-01-01,Himachal Pradesh,1,1,1,96.6
+weekly,3y,2024-01-01,Jammu and Kashmir,3,0,2,27.666666666666668
+weekly,3y,2024-01-01,Jharkhand,4,0,3,14.115
+weekly,3y,2024-01-01,Karnataka,40,5,27,61.5145
+weekly,3y,2024-01-01,Kerala,9,0,8,44.595555555555556
+weekly,3y,2024-01-01,Ladakh,1,0,1,4.08
+weekly,3y,2024-01-01,Madhya Pradesh,30,9,15,76.69066666666666
+weekly,3y,2024-01-01,Maharashtra,103,29,36,72.89563106796116
+weekly,3y,2024-01-01,Manipur,2,0,1,20.07
+weekly,3y,2024-01-01,Meghalaya,3,0,2,17.683333333333334
+weekly,3y,2024-01-01,Mizoram,1,0,1,40.82
+weekly,3y,2024-01-01,Nagaland,1,0,1,93.88
+weekly,3y,2024-01-01,Odisha,20,7,17,81.7345
+weekly,3y,2024-01-01,Puducherry,1,0,1,88.44
+weekly,3y,2024-01-01,Punjab,8,4,8,91.83624999999999
+weekly,3y,2024-01-01,Rajasthan,48,36,35,91.44104166666666
+weekly,3y,2024-01-01,Sikkim,1,0,1,49.66
+weekly,3y,2024-01-01,Tamil Nadu,36,0,26,45.426944444444445
+weekly,3y,2024-01-01,Telangana,14,1,1,75.26642857142858
+weekly,3y,2024-01-01,Tripura,2,0,1,38.095
+weekly,3y,2024-01-01,Uttar Pradesh,76,23,29,65.44092105263158
+weekly,3y,2024-01-01,Uttarakhand,3,0,3,81.18333333333334
+weekly,3y,2024-01-01,West Bengal,22,10,7,89.82772727272727
+weekly,5y,2022-01-01,Andaman And Nicobar,1,0,1,4.38
+weekly,5y,2022-01-01,Andhra Pradesh,20,2,17,42.8675
+weekly,5y,2022-01-01,Arunachal Pradesh,1,0,1,39.04
+weekly,5y,2022-01-01,Assam,9,0,6,69.94444444444444
+weekly,5y,2022-01-01,Bihar,40,6,30,63.1185
+weekly,5y,2022-01-01,Chandigarh,3,1,1,91.63666666666666
+weekly,5y,2022-01-01,Chhattisgarh,14,0,8,63.37571428571429
+weekly,5y,2022-01-01,Delhi,59,20,1,62.94949152542373
+weekly,5y,2022-01-01,Gujarat,22,1,11,60.73863636363637
+weekly,5y,2022-01-01,Haryana,31,0,25,70.42935483870967
+weekly,5y,2022-01-01,Himachal Pradesh,1,0,1,90.84
+weekly,5y,2022-01-01,Jammu and Kashmir,3,0,2,23.24
+weekly,5y,2022-01-01,Jharkhand,4,0,3,10.5575
+weekly,5y,2022-01-01,Karnataka,40,1,27,61.0055
+weekly,5y,2022-01-01,Kerala,9,0,8,52.98777777777778
+weekly,5y,2022-01-01,Ladakh,1,0,1,2.39
+weekly,5y,2022-01-01,Madhya Pradesh,30,3,15,67.47733333333333
+weekly,5y,2022-01-01,Maharashtra,103,0,36,57.60242718446602
+weekly,5y,2022-01-01,Manipur,2,0,1,32.47
+weekly,5y,2022-01-01,Meghalaya,3,0,2,24.040000000000003
+weekly,5y,2022-01-01,Mizoram,1,0,1,43.82
+weekly,5y,2022-01-01,Nagaland,1,0,1,86.06
+weekly,5y,2022-01-01,Odisha,20,0,17,60.55800000000001
+weekly,5y,2022-01-01,Puducherry,1,0,1,92.43
+weekly,5y,2022-01-01,Punjab,8,4,8,93.575
+weekly,5y,2022-01-01,Rajasthan,48,6,35,72.55145833333333
+weekly,5y,2022-01-01,Sikkim,1,0,1,51.79
+weekly,5y,2022-01-01,Tamil Nadu,36,0,26,39.409166666666664
+weekly,5y,2022-01-01,Telangana,14,1,1,72.02571428571429
+weekly,5y,2022-01-01,Tripura,2,0,1,47.21
+weekly,5y,2022-01-01,Uttar Pradesh,76,19,29,64.0482894736842
+weekly,5y,2022-01-01,Uttarakhand,3,0,3,65.20333333333333
+weekly,5y,2022-01-01,West Bengal,22,8,7,77.835
+weekly,7y,2020-01-01,Andaman And Nicobar,1,0,1,3.1
+weekly,7y,2020-01-01,Andhra Pradesh,20,2,17,35.872499999999995
+weekly,7y,2020-01-01,Arunachal Pradesh,1,0,1,28.73
+weekly,7y,2020-01-01,Assam,9,0,6,53.86555555555556
+weekly,7y,2020-01-01,Bihar,40,1,30,51.528
+weekly,7y,2020-01-01,Chandigarh,3,1,1,76.52333333333333
+weekly,7y,2020-01-01,Chhattisgarh,14,0,8,45.19
+weekly,7y,2020-01-01,Delhi,59,14,1,61.78050847457627
+weekly,7y,2020-01-01,Gujarat,22,1,11,52.495909090909095
+weekly,7y,2020-01-01,Haryana,31,0,25,74.21193548387097
+weekly,7y,2020-01-01,Himachal Pradesh,1,0,1,64.23
+weekly,7y,2020-01-01,Jammu and Kashmir,3,0,2,20.19
+weekly,7y,2020-01-01,Jharkhand,4,0,3,8.6625
+weekly,7y,2020-01-01,Karnataka,40,0,27,55.458000000000006
+weekly,7y,2020-01-01,Kerala,9,0,8,58.373333333333335
+weekly,7y,2020-01-01,Ladakh,1,0,1,1.69
+weekly,7y,2020-01-01,Madhya Pradesh,30,2,15,61.519
+weekly,7y,2020-01-01,Maharashtra,103,0,36,47.14058252427184
+weekly,7y,2020-01-01,Manipur,2,0,1,22.96
+weekly,7y,2020-01-01,Meghalaya,3,0,2,22.16
+weekly,7y,2020-01-01,Mizoram,1,0,1,43.1
+weekly,7y,2020-01-01,Nagaland,1,0,1,74.93
+weekly,7y,2020-01-01,Odisha,20,0,17,44.775
+weekly,7y,2020-01-01,Puducherry,1,0,1,78.31
+weekly,7y,2020-01-01,Punjab,8,4,8,91.79625
+weekly,7y,2020-01-01,Rajasthan,48,6,35,57.13645833333334
+weekly,7y,2020-01-01,Sikkim,1,0,1,36.62
+weekly,7y,2020-01-01,Tamil Nadu,36,0,26,32.776944444444446
+weekly,7y,2020-01-01,Telangana,14,0,1,61.62928571428571
+weekly,7y,2020-01-01,Tripura,2,0,1,40.285
+weekly,7y,2020-01-01,Uttar Pradesh,76,8,29,55.17486842105263
+weekly,7y,2020-01-01,Uttarakhand,3,0,3,46.10333333333333
+weekly,7y,2020-01-01,West Bengal,22,5,7,71.10136363636364
+weekly,9y,2018-01-01,Andaman And Nicobar,1,0,1,2.39
+weekly,9y,2018-01-01,Andhra Pradesh,20,1,17,31.476999999999997
+weekly,9y,2018-01-01,Arunachal Pradesh,1,0,1,22.17
+weekly,9y,2018-01-01,Assam,9,0,6,42.63333333333333
+weekly,9y,2018-01-01,Bihar,40,0,30,41.364
+weekly,9y,2018-01-01,Chandigarh,3,0,1,60.14333333333334
+weekly,9y,2018-01-01,Chhattisgarh,14,0,8,34.87642857142857
+weekly,9y,2018-01-01,Delhi,59,2,1,60.38542372881356
+weekly,9y,2018-01-01,Gujarat,22,1,11,43.16227272727272
+weekly,9y,2018-01-01,Haryana,31,0,25,66.75935483870968
+weekly,9y,2018-01-01,Himachal Pradesh,1,0,1,49.57
+weekly,9y,2018-01-01,Jammu and Kashmir,3,0,2,15.576666666666666
+weekly,9y,2018-01-01,Jharkhand,4,0,3,8.1525
+weekly,9y,2018-01-01,Karnataka,40,0,27,47.2505
+weekly,9y,2018-01-01,Kerala,9,0,8,47.778888888888886
+weekly,9y,2018-01-01,Ladakh,1,0,1,1.3
+weekly,9y,2018-01-01,Madhya Pradesh,30,1,15,53.06466666666667
+weekly,9y,2018-01-01,Maharashtra,103,0,36,38.58165048543689
+weekly,9y,2018-01-01,Manipur,2,0,1,17.715
+weekly,9y,2018-01-01,Meghalaya,3,0,2,17.463333333333335
+weekly,9y,2018-01-01,Mizoram,1,0,1,33.26
+weekly,9y,2018-01-01,Nagaland,1,0,1,57.83
+weekly,9y,2018-01-01,Odisha,20,0,17,35.7935
+weekly,9y,2018-01-01,Puducherry,1,0,1,60.43
+weekly,9y,2018-01-01,Punjab,8,0,8,90.3
+weekly,9y,2018-01-01,Rajasthan,48,2,35,48.53270833333334
+weekly,9y,2018-01-01,Sikkim,1,0,1,28.26
+weekly,9y,2018-01-01,Tamil Nadu,36,0,26,27.24111111111111
+weekly,9y,2018-01-01,Telangana,14,0,1,56.27285714285714
+weekly,9y,2018-01-01,Tripura,2,0,1,31.09
+weekly,9y,2018-01-01,Uttar Pradesh,76,2,29,46.73907894736842
+weekly,9y,2018-01-01,Uttarakhand,3,0,3,35.58
+weekly,9y,2018-01-01,West Bengal,22,0,7,61.36318181818182

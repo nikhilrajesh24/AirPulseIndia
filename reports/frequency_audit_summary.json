@@ -1,0 +1,38 @@
+{
+  "source": "India Air Quality Database, XKDR Forum",
+  "api_base": "https://airquality.xkdr.org",
+  "parameter": "PM2.5",
+  "network": "CPCB CAAQM",
+  "aggregation_retrieved": "daily",
+  "weekly_method": "Monday-Sunday from daily means, weighted by hourly observation count; requires at least five eligible days",
+  "monthly_method": "daily means recombined with their hourly observation counts to calculate observation-weighted monthly means",
+  "fetch_start": "2016-01-01",
+  "audit_end": "2026-10-31",
+  "windows": {
+    "3y": "2024-01-01",
+    "5y": "2022-01-01",
+    "7y": "2020-01-01",
+    "9y": "2018-01-01",
+    "11y": "2016-01-01"
+  },
+  "stations_with_daily_aggregates": 632,
+  "cities_with_daily_aggregates": 326,
+  "states_with_daily_aggregates": 33,
+  "api_requests": 44,
+  "api_truncated_responses": 0,
+  "api_rows_returned": 1080182,
+  "attribution": {
+    "citation": "Patnaik, A. (2026). India Air Quality Database. XKDR Forum. https://doi.org/10.5281/zenodo.24869180",
+    "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "underlying_sources": [
+      "Central Pollution Control Board, Continuous Ambient Air Quality Monitoring (CAAQM) network"
+    ],
+    "credential_handling": "AQI_API_KEY is a private access credential stored in the runtime/GitHub Actions secret; it is not written to reports or committed."
+  },
+  "limitations": [
+    "This is an aggregate-level screening audit; API daily aggregates cannot reveal duplicate raw timestamps or off-hour records.",
+    "Stations passing this screen require a second raw-timestamp audit before modelling.",
+    "No source readings are imputed, smoothed or silently deleted.",
+    "Hourly aggregate n is used to determine completeness; it is not a substitute for instrument calibration or reference-monitor validation."
+  ]
+}
