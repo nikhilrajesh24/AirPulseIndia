@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 import os
 from calendar import monthrange
 from datetime import date
@@ -232,12 +233,35 @@ def calculate_station_coverage(
 
         hours_expected = sum(expected_hours.values())
         annual_rate = total / hours_expected if hours_expected else 0.0
-        if annual_rate >= 0.80 and months_80 >= min(10, len(periods)):
+        required_80_months = math.ceil((10 / 12) * len(periods))
+        required_60_months = math.ceil((9 / 12) * len(periods))
+        if annual_rate >= 0.80 and months_80 >= required_80_months:
             band = "strong"
-        elif annual_rate >= 0.65 and months_60 >= min(9, len(periods)):
+        elif annual_rate >= 0.65 and months_60 >= required_60_months:
             band = "usable"
         else:
             band = "weak"
+
+        # Expose year-by-year stability as well as the pooled period score.
+        years = sorted({period.year for period in periods})
+        strong_years = 0
+        years_with_data = 0
+        annual_rates = []
+        for year in years:
+            year_months = [str(period) for period in periods if period.year == year]
+            year_expected = sum(expected_hours[key] for key in year_months)
+            year_observed = sum(float(counts.get(key, 0.0)) for key in year_months)
+            year_months_80 = sum(
+                float(counts.get(key, 0.0)) / expected_hours[key] >= 0.80
+                for key in year_months
+            )
+            year_rate = year_observed / year_expected if year_expected else 0.0
+            annual_rates.append(year_rate)
+            years_with_data += int(year_observed > 0)
+            strong_years += int(
+                year_rate >= 0.80
+                and year_months_80 >= math.ceil((10 / 12) * len(year_months))
+            )
 
         row = {
             "station_id": station_id,
@@ -257,9 +281,15 @@ def calculate_station_coverage(
             "months_with_data": months_present,
             "months_at_least_80pct": months_80,
             "months_at_least_60pct": months_60,
+            "years_in_audit_window": len(years),
+            "years_with_data": years_with_data,
+            "years_meeting_strong_threshold": strong_years,
+            "minimum_annual_coverage_pct": round(min(annual_rates) * 100, 2),
             "minimum_monthly_coverage_pct": round(min(monthly_rates) * 100, 2),
             "quality_band": band,
         }
+        for year, rate in zip(years, annual_rates):
+            row[f"coverage_year_{year}_pct"] = round(rate * 100, 2)
         for month_key, rate in zip(expected_hours, monthly_rates):
             row[f"coverage_{month_key}"] = round(rate * 100, 2)
         rows.append(row)
@@ -284,6 +314,7 @@ def grouped_summary(audit: pd.DataFrame, field: str) -> pd.DataFrame:
             strong=("quality_band", lambda values: int((values == "strong").sum())),
             usable=("quality_band", lambda values: int((values == "usable").sum())),
             weak=("quality_band", lambda values: int((values == "weak").sum())),
+            stations_with_3plus_strong_years=("years_meeting_strong_threshold", lambda values: int((values >= 3).sum())),
             mean_annual_coverage_pct=("annual_coverage_pct", "mean"),
         )
         .reset_index()
