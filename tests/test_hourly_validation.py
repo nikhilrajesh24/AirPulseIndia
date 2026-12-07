@@ -45,7 +45,7 @@ def test_duplicate_and_off_hour_timestamps_are_flagged():
     times = list(pd.date_range("2024-01-01 00:00:00", periods=24 * 31, freq="h"))
     times += [pd.Timestamp("2024-01-01 00:00:00"), pd.Timestamp("2024-01-01 00:30:00")]
     raw = _raw(times)
-    summary, _ = analyse_station(STATION, raw, date(2024, 1, 1), date(2024, 1, 31))
+    summary, _, _ = analyse_station(STATION, raw, date(2024, 1, 1), date(2024, 1, 31))
 
     assert summary["duplicate_excess_rows"] == 1
     assert summary["off_hour_timestamp_rows"] == 1
