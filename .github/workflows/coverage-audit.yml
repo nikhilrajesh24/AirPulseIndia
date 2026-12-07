@@ -1,0 +1,44 @@
+name: AirPulseIndia data coverage audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/coverage-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AQI_API_KEY: ${{ secrets.AQI_API_KEY }}
+      AUDIT_START: ${{ vars.AUDIT_START || '2024-01-01' }}
+      AUDIT_END: ${{ vars.AUDIT_END || '2024-12-31' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Run live API coverage audit
+        run: python scripts/coverage_audit.py
+      - name: Upload audit outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: airpulseindia-coverage-audit
+          path: reports/
+          if-no-files-found: error
+          retention-days: 30
