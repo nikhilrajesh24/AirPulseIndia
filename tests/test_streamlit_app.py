@@ -17,9 +17,9 @@ def test_streamlit_pages_load_and_use_the_selected_filters():
 
     # Open every page without starting a fresh model fit.
     for page_name in [
-        "Look at a station's past readings",
+        "Explore a station",
         "Estimate future PM2.5 levels",
-        "Which methods made the most accurate forecasts?",
+        "Compare models",
         "How we built and tested the forecasts",
         "Overview",
     ]:
