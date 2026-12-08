@@ -44,3 +44,22 @@ The reports intentionally record the API provider, endpoint, source network, aud
 - Monthly means can be reconstructed from daily means weighted by hourly observation counts, or retrieved from the API's monthly aggregate endpoint.
 - Completeness filters and aggregation rules are published in the audit reports.
 - Missing periods are not silently filled. Forecast-model preprocessing, where needed, must be fitted within each training fold only.
+
+## PM2.5 categories and public interpretation
+
+AirPulse uses the PM2.5 concentration bands in the [CPCB National AQI methodology](https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf) as a reference for **daily PM2.5 interpretation**:
+
+| CPCB category | PM2.5 24-hour concentration |
+|---|---:|
+| Good | 0–30 µg/m³ |
+| Satisfactory | 31–60 µg/m³ |
+| Moderately polluted | 61–90 µg/m³ |
+| Poor | 91–120 µg/m³ |
+| Very Poor | 121–250 µg/m³ |
+| Severe | Above 250 µg/m³ |
+
+These are pollutant concentration bands for the PM2.5 sub-index; they are not the complete National AQI. CPCB's overall AQI combines available pollutant sub-indices and is determined by the highest relevant sub-index. AirPulse models PM2.5 only, so the app does not label its output as official National AQI.
+
+The CPCB bands refer to 24-hour concentrations. AirPulse's daily panel allows a daily average with at least 18 valid hourly observations, so some eligible days have fewer than 24 observations. We therefore call the mapped category *indicative*. Weekly and monthly averages are not assigned these daily categories; they are interpreted as longer-term trends.
+
+The app's business and community notes are decision-support context, not measured impacts. They do not estimate health outcomes, employee absenteeism, lost productivity, revenue impact or regulatory compliance. Users should check official local air-quality and health advisories for operational or personal decisions.
