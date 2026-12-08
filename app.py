@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from scripts.impact_interpretation import (
+    classify_pm25,
     daily_forecast_outlook,
     daily_history_context,
     longer_period_history_context,
@@ -167,6 +168,7 @@ XKDR_API_URL = "https://airquality.xkdr.org/"
 XKDR_API_DOCS_URL = "https://github.com/xKDR/Air-Quality-Database/blob/main/docs/PUBLIC_API.md"
 CPCB_CAAQMS_URL = "https://app.cpcbccr.com/ccr/#/caaqm-dashboard-all/caaqm-landing"
 CPCB_STATION_LIST_URL = "https://app.cpcbccr.com/ccr_docs/caaqms_list_All_India.pdf"
+CPCB_AQI_METHOD_URL = "https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf"
 DATA_DOI_URL = "https://doi.org/10.5281/zenodo.24869180"
 
 
@@ -180,6 +182,7 @@ def source_links() -> None:
     st.markdown(
         f"[CPCB monitoring dashboard]({CPCB_CAAQMS_URL}) · "
         f"[CPCB station list]({CPCB_STATION_LIST_URL}) · "
+        f"[CPCB AQI methodology]({CPCB_AQI_METHOD_URL}) · "
         f"[Dataset record and citation]({DATA_DOI_URL})"
     )
     st.caption(
@@ -804,10 +807,18 @@ def station_explorer() -> None:
     st.subheader(f"{city}, {state}")
     st.caption(station["station_name"].iloc[0])
     latest_row = station.loc[station["pm25_mean_ug_m3"].notna()].iloc[-1]
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Latest recorded average", f"{latest_row['pm25_mean_ug_m3']:.1f} µg/m³")
     c2.metric("Usual level (median)", f"{eligible.median():.1f} µg/m³")
     c3.metric("Periods with enough data", f"{len(eligible):,}")
+    if frequency == "Daily":
+        c4.metric(
+            "Indicative PM2.5 band",
+            classify_pm25(latest_row["pm25_mean_ug_m3"]) or "Unavailable",
+        )
+    else:
+        c4.metric("Interpretation", "Longer-term trend")
+        c4.caption("Daily categories are not applied to weekly or monthly averages.")
 
     st.plotly_chart(history_chart(station), use_container_width=True)
     st.subheader("What stands out in these readings")
@@ -916,6 +927,15 @@ def forecast_explorer() -> None:
         outlook = daily_forecast_outlook(forecast)
         if not outlook["table"].empty:
             st.subheader("Daily PM2.5 outlook by forecast date")
+            metric_columns = st.columns(2)
+            metric_columns[0].metric(
+                "Days in Moderately polluted band or higher",
+                f"{outlook['elevated_days']} of {outlook['forecast_days']}",
+            )
+            metric_columns[1].metric(
+                "Days with majority category agreement",
+                f"{outlook['majority_agreement_days']} of {outlook['forecast_days']}",
+            )
             st.dataframe(outlook["table"], use_container_width=True, hide_index=True)
             st.caption(outlook.get("caveat", ""))
 
