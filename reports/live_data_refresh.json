@@ -1,0 +1,41 @@
+{
+  "status": "updated",
+  "refreshed_at_ist": "2026-12-08T10:53:50+05:30",
+  "latest_source_observation_ist": "2026-11-08 23:00:00",
+  "scheduled_check_interval_hours": 6,
+  "source": "XKDR India Air Quality Database",
+  "network": "CPCB CAAQM",
+  "parameter": "PM2.5",
+  "frequency_results": {
+    "daily": {
+      "status": "updated",
+      "seeded_from_benchmark": true,
+      "stations": 32,
+      "latest_source_date": "2026-11-08",
+      "latest_panel_period": "2026-11-08",
+      "rows_in_panel": 33376,
+      "eligible_periods": 32134,
+      "rejected_stations": {}
+    },
+    "weekly": {
+      "status": "updated",
+      "seeded_from_benchmark": true,
+      "stations": 25,
+      "latest_source_date": "2026-11-08",
+      "latest_panel_period": "2026-11-08",
+      "rows_in_panel": 6325,
+      "eligible_periods": 6148,
+      "rejected_stations": {}
+    },
+    "monthly": {
+      "status": "updated",
+      "seeded_from_benchmark": true,
+      "stations": 23,
+      "latest_source_date": "2026-11-08",
+      "latest_panel_period": "2026-10-31",
+      "rows_in_panel": 1886,
+      "eligible_periods": 1854,
+      "rejected_stations": {}
+    }
+  }
+}
