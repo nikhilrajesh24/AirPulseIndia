@@ -5,6 +5,8 @@ pytest.importorskip("streamlit")
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
+from scripts.impact_interpretation import classify_pm25
+
 
 def test_streamlit_pages_load_and_use_the_selected_filters():
     entrypoint = Path(__file__).resolve().parents[1] / "app.py"
@@ -28,3 +30,10 @@ def test_streamlit_pages_load_and_use_the_selected_filters():
             f"Page '{page_name}' raised an exception: "
             + "\n".join(str(item.value) for item in app.exception)
         )
+
+
+
+def test_indicative_pm25_category_helper_is_available_to_the_app():
+    assert classify_pm25(25) == "Good"
+    assert classify_pm25(75) == "Moderately polluted"
+    assert classify_pm25(150) == "Very Poor"
