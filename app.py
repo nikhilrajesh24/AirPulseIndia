@@ -12,7 +12,6 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from scripts.impact_interpretation import (
-    classify_pm25,
     daily_forecast_outlook,
     daily_history_context,
     longer_period_history_context,
@@ -807,18 +806,10 @@ def station_explorer() -> None:
     st.subheader(f"{city}, {state}")
     st.caption(station["station_name"].iloc[0])
     latest_row = station.loc[station["pm25_mean_ug_m3"].notna()].iloc[-1]
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3 = st.columns(3)
     c1.metric("Latest recorded average", f"{latest_row['pm25_mean_ug_m3']:.1f} µg/m³")
     c2.metric("Usual level (median)", f"{eligible.median():.1f} µg/m³")
     c3.metric("Periods with enough data", f"{len(eligible):,}")
-    if frequency == "Daily":
-        c4.metric(
-            "Indicative PM2.5 band",
-            classify_pm25(latest_row["pm25_mean_ug_m3"]) or "Unavailable",
-        )
-    else:
-        c4.metric("Interpretation", "Longer-term trend")
-        c4.caption("Daily categories are not applied to weekly or monthly averages.")
 
     st.plotly_chart(history_chart(station), use_container_width=True)
     st.subheader("What stands out in these readings")
