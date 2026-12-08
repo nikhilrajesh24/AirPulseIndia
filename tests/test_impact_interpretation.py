@@ -39,7 +39,7 @@ def test_daily_history_context_reports_latest_band_and_recent_elevated_days():
     result = daily_history_context([20, 35, 65, 80, 95, 100, 110, 70])
 
     assert result["category"] == "Moderately polluted"
-    assert result["recent_elevated_days"] == 5
+    assert result["recent_elevated_days"] == 6
     assert result["recent_days"] == 7
     assert "local advisories" in result["planning_text"]
 
@@ -63,7 +63,7 @@ def test_daily_forecast_outlook_summarises_per_day_median_and_model_agreement():
     assert result["elevated_days"] == 1
     assert result["majority_agreement_days"] == 2
     assert list(result["table"]["Indicative PM2.5 category"]) == [
-        "Satisfactory", "Poor"
+        "Good", "Poor"
     ]
     assert "not a probability" in result["caveat"]
 
