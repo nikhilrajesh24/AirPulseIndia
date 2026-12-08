@@ -160,6 +160,20 @@ The current models use past PM2.5 readings and calendar patterns. They do not us
 
 AirPulse India is an academic forecasting and model-comparison project. It is not a regulatory monitoring system, an official air-quality assessment or health advice.
 
+## 9. How we translate readings into practical context
+
+For daily readings, the app maps the PM2.5 concentration to the six CPCB PM2.5 concentration bands: Good, Satisfactory, Moderately polluted, Poor, Very Poor and Severe. These bands are intended for a 24-hour PM2.5 sub-index. AirPulse calls the result an **indicative PM2.5 category**, not the official National AQI, because the project models PM2.5 only and does not combine the other pollutants used in the National AQI.
+
+Our daily panel accepts a day with at least 18 valid hourly readings. Some eligible days therefore contain fewer than 24 observations. The category is a useful reference point, but it is not a formal AQI calculation and should not be read as a guarantee that a level is safe.
+
+The station-history page explains the latest daily category, the recent count of days in the Moderately polluted band or higher, and whether the latest seven usable daily readings are moving up or down compared with the seven before them.
+
+For a daily forecast, the app takes the median of the available model predictions for each forecast date and maps that value to an indicative category. It also shows how many available methods fall in that same category. This is a transparent way to see agreement; it is **not a probability, confidence interval or extra forecasting model**. When methods span different categories, the app says so rather than hiding the disagreement.
+
+Weekly and monthly readings are not assigned daily CPCB categories. They are used to describe longer-term movement and persistence against the selected station's own history. Daily official advisories remain more appropriate for decisions about a particular day.
+
+The business and community interpretation connects the outlook with practical considerations for schools, employers, logistics and delivery teams, construction and other outdoor work. It encourages users to check official local advisories and review exposure precautions. It does not prescribe closures or work stoppages and does not estimate illness, absenteeism, productivity or financial loss.
+
 ## Data source and acknowledgement
 
 Patnaik, A. (2026). *India Air Quality Database*. XKDR Forum. https://doi.org/10.5281/zenodo.24869180
