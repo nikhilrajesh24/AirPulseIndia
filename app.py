@@ -11,6 +11,13 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from scripts.impact_interpretation import (
+    daily_forecast_outlook,
+    daily_history_context,
+    longer_period_history_context,
+    longer_term_forecast_context,
+)
+
 ROOT = Path(__file__).resolve().parent
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 os.environ.setdefault("OMP_NUM_THREADS", "2")
@@ -270,6 +277,27 @@ def history_interpretation(
         f"{latest_date:%d %b %Y}."
     )
     parts = [opening, latest_text, recent_text, coverage_text]
+    if frequency == "Daily":
+        context = daily_history_context(values.tolist())
+        if context:
+            parts.extend([
+                (
+                    f"**Indicative PM2.5 category: {context['category']}** "
+                    f"({latest:.1f} µg/m³). {context['health_context']}"
+                ),
+                context["recent_text"],
+                context["trend_text"],
+                context["planning_text"],
+                (
+                    "These are indicative PM2.5 concentration bands based on CPCB's "
+                    "24-hour breakpoints, not the official National AQI. AirPulse accepts "
+                    "daily averages with at least 18 valid hourly readings, so the category "
+                    "is a guide rather than a formal AQI calculation."
+                ),
+            ])
+    else:
+        parts.append(longer_period_history_context(values.tolist(), frequency))
+
     parts.append(
         "This is a summary of what the station recorded. It doesn't tell us what "
         "caused the levels to rise or fall."
@@ -353,12 +381,26 @@ def forecast_interpretation(
             f"recorded value of {latest_observation:.1f} µg/m³."
         )
 
+    if frequency == "Daily":
+        outlook = daily_forecast_outlook(ordered)
+        impact_text = [
+            outlook.get("summary_text", ""),
+            outlook.get("agreement_text", ""),
+            outlook.get("planning_text", ""),
+        ]
+    else:
+        impact_text = [
+            longer_term_forecast_context(ordered, frequency, latest_observation)
+        ]
+
     caveat = (
         "These are estimates based on past PM2.5 readings and calendar patterns. "
         "They are not future measurements, and the models do not have forecasts for "
         "weather, traffic or emissions to work with."
     )
-    return "\n\n".join([opening, agreement, ending, caveat]), by_model
+    return "\n\n".join(
+        part for part in [opening, agreement, ending, *impact_text, caveat] if part
+    ), by_model
 
 def comparison_interpretation(
     view: pd.DataFrame,
@@ -641,6 +683,33 @@ def overview() -> None:
         "cubic metre (µg/m³). We look at daily, weekly and monthly averages separately."
     )
 
+    st.subheader("What do these numbers mean?")
+    st.write(
+        "For daily readings and daily forecasts, AirPulse adds an indicative PM2.5 "
+        "category using CPCB's published concentration bands. This helps put a number "
+        "into everyday context; it is not the official National AQI."
+    )
+    st.markdown(
+        "| Daily PM2.5 (µg/m³) | Indicative category |\n"
+        "|---:|---|\n"
+        "| 0–30 | Good |\n"
+        "| >30–60 | Satisfactory |\n"
+        "| >60–90 | Moderately polluted |\n"
+        "| >90–120 | Poor |\n"
+        "| >120–250 | Very Poor |\n"
+        "| >250 | Severe |"
+    )
+    st.caption(
+        "CPCB's bands are defined for 24-hour PM2.5 concentrations. AirPulse's daily "
+        "averages may use 18–23 valid hourly readings, so the category is indicative. "
+        "The app does not combine multiple pollutants to calculate the official National AQI."
+    )
+    st.write(
+        "The interpretation also looks at whether higher readings are persisting and "
+        "what a forecast could mean for schools, employers and outdoor-work teams. "
+        "These are planning prompts, not automatic instructions to close or stop work."
+    )
+
     st.header("Where the readings come from")
     st.write(
         "The readings come from CPCB monitoring stations across India. We access them "
@@ -765,7 +834,8 @@ def forecast_explorer() -> None:
     st.write(
         "Pick a station and decide how far ahead you'd like to look. We'll use its "
         "history to build forecasts and show what each method expects for the coming "
-        "days, weeks or months."
+        "days, weeks or months. Daily forecasts also translate PM2.5 estimates into "
+        "indicative categories; weekly and monthly forecasts focus on longer-term trends."
     )
     frequency = st.selectbox("Choose a time scale", list(PANELS), key="forecast_frequency")
     frame = load_panel(frequency)
@@ -842,6 +912,13 @@ def forecast_explorer() -> None:
         horizon, float(usable.iloc[-1]),
     )
     st.write(explanation)
+    if frequency == "Daily":
+        outlook = daily_forecast_outlook(forecast)
+        if not outlook["table"].empty:
+            st.subheader("Daily PM2.5 outlook by forecast date")
+            st.dataframe(outlook["table"], use_container_width=True, hide_index=True)
+            st.caption(outlook.get("caveat", ""))
+
     fig = px.line(
         forecast, x="target_date", y="forecast_pm25_ug_m3",
         color="model_name", markers=True, height=390,
@@ -1015,6 +1092,13 @@ def model_comparison() -> None:
         view, metric, frequency, segment_choice, scope_label,
         int(selected_metrics["station_id"].nunique()),
     ))
+    st.caption(
+        "A lower error means a closer estimate of the PM2.5 concentration. It does not "
+        "guarantee that a model will always place a day in the correct category: a "
+        "prediction close to a category boundary can move into another band after a "
+        "small change. These scores measure forecast accuracy, not health outcomes or "
+        "the effectiveness of a business or public-policy response."
+    )
 
     chart = go.Figure()
     chart.add_trace(go.Bar(
@@ -1338,7 +1422,32 @@ def methodology() -> None:
         "periods are different, so we compare methods within the same time scale."
     )
 
-    st.subheader("6. What should we bear in mind?")
+    st.subheader("6. What do the readings mean in practice?")
+    st.write(
+        "For daily averages, AirPulse shows an indicative PM2.5 category using CPCB's "
+        "published 24-hour concentration bands. The latest category, recent run of "
+        "readings and forecast outlook are translated into plain-language health and "
+        "exposure context. The category is not the official National AQI: that index "
+        "combines multiple pollutants, while this project models PM2.5 only."
+    )
+    st.write(
+        "The daily panel accepts a day when at least 18 hourly readings pass the data "
+        "checks. Since a qualifying day may still have fewer than 24 readings, the "
+        "category is a guide and should not be treated as a formal AQI calculation."
+    )
+    st.write(
+        "For weekly and monthly averages, the app describes whether levels are moving "
+        "up or down and whether elevated readings are persisting. It does not apply daily "
+        "CPCB categories to these longer averages."
+    )
+    st.write(
+        "The business and community notes are practical prompts for schools, employers, "
+        "outdoor workers, logistics teams and local administrators. They do not estimate "
+        "lost productivity, revenue, illness or hospital admissions, and they do not "
+        "automatically recommend closures or work stoppages."
+    )
+
+    st.subheader("7. What should we bear in mind?")
     st.write(
         "The models learn from past PM2.5 readings and calendar patterns. They don't "
         "currently know about weather, traffic, emissions, policy changes or local events. "
