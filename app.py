@@ -811,6 +811,24 @@ def station_explorer() -> None:
     c2.metric("Usual level (median)", f"{eligible.median():.1f} µg/m³")
     c3.metric("Periods with enough data", f"{len(eligible):,}")
 
+    if frequency == "Daily":
+        latest_context = daily_history_context(eligible.tolist())
+        category = latest_context.get("category")
+        if category:
+            st.markdown(
+                (
+                    '<div style="display:inline-flex; flex-wrap:wrap; align-items:center; '
+                    'gap:0.35rem; max-width:100%; margin:0.2rem 0 0.7rem; padding:0.45rem 0.7rem; '
+                    'border-radius:0.5rem; background:rgba(120,130,150,0.09); '
+                    'font-size:0.84rem; line-height:1.35; white-space:normal; overflow-wrap:anywhere;">'
+                    '<span style="opacity:0.78;">Indicative PM2.5 category:</span> '
+                    f'<strong style="font-size:0.88rem; font-weight:650; '
+                    f'white-space:normal; overflow-wrap:anywhere;">{category}</strong>'
+                    '</div>'
+                ),
+                unsafe_allow_html=True,
+            )
+
     st.plotly_chart(history_chart(station), use_container_width=True)
     st.subheader("What stands out in these readings")
     st.write(history_interpretation(
