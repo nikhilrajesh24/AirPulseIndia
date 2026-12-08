@@ -22,6 +22,7 @@ streamlit run app.py
 - **Look at a station's past readings:** choose a city and monitoring station to see its PM2.5 history. The app points out how the latest reading compares with the station's usual level and how complete the record is.
 - **Estimate future PM2.5 levels:** choose a station and forecast horizon, then see what each method predicts.
 - **Compare the methods:** choose daily, weekly or monthly forecasts; look at validation or final-test results; and narrow the comparison to all stations, one city or one station. The written explanation updates with your choices.
+- **Understand what the numbers mean:** see indicative daily PM2.5 categories, how often elevated readings appear, and what the outlook could mean for schools, employers and outdoor teams.
 - **How we built and tested the forecasts:** read about the data, models, testing approach and what the results can (and cannot) tell us.
 
 ## Where the readings come from
@@ -50,6 +51,29 @@ We check each time scale separately. Some stations have enough consistent readin
 Before a reading is used, the project checks its date and time, value, station and pollutant details, measurement unit and the amount of data available for that period. If a day, week or month does not meet the coverage rule, we leave it blank rather than filling in a value.
 
 These checks help us catch incomplete or inconsistent records. They do not independently confirm that a monitoring instrument has been calibrated.
+
+## What do the readings mean in practice?
+
+For daily readings and daily forecasts, AirPulse adds an **indicative PM2.5 category** using CPCB's published PM2.5 concentration bands:
+
+| Daily PM2.5 concentration | Indicative category |
+|---:|---|
+| 0–30 µg/m³ | Good |
+| Above 30–60 µg/m³ | Satisfactory |
+| Above 60–90 µg/m³ | Moderately polluted |
+| Above 90–120 µg/m³ | Poor |
+| Above 120–250 µg/m³ | Very Poor |
+| Above 250 µg/m³ | Severe |
+
+These are the PM2.5 concentration bands used for the 24-hour PM2.5 sub-index in the [CPCB National AQI methodology](https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf). AirPulse does **not** calculate the official National AQI: that index uses multiple pollutants and the highest relevant sub-index. This project models PM2.5 only.
+
+There is another reason to treat the labels as a guide. Our daily panel accepts a day with at least 18 valid hourly readings; a qualifying day can therefore have fewer than 24 readings. The category is an indicative comparison with CPCB's 24-hour bands, not a formal AQI calculation or a statement that a level is completely safe.
+
+The station-history page uses recent readings to explain the latest category and whether elevated days are becoming more or less common. The forecast page uses the median of the available model predictions for each date to show the expected category pattern and how many methods agree. Model agreement is a count, not a probability or confidence interval.
+
+Weekly and monthly averages are used to explain longer-term movement and persistence. We do not apply daily CPCB categories to weekly or monthly averages.
+
+The app also explains practical considerations for schools, employers, logistics and delivery teams, construction and other outdoor work. These are prompts to check local official advisories and review exposure precautions; they are not automatic directions to close institutions or stop operations. AirPulse does not estimate illness, absenteeism, lost productivity or revenue impact.
 
 ## Live data updates
 
